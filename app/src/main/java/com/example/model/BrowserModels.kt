@@ -122,6 +122,7 @@ data class HistoryItem(
 enum class DownloadStatus {
   PENDING_CONSENT,
   DOWNLOADING,
+  PAUSED,
   COMPLETED,
   CANCELLED,
   FAILED

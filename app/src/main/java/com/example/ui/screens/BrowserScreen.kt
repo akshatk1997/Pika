@@ -928,35 +928,6 @@ fun BrowserScreen(
                 },
                 modifier = Modifier.fillMaxSize()
               )
-              Surface(
-                shape = RoundedCornerShape(16.dp),
-                color = Color.Black.copy(alpha = 0.65f),
-                border = BorderStroke(0.6.dp, Color.White.copy(alpha = 0.35f)),
-                contentColor = Color.White,
-                shadowElevation = 4.dp,
-                modifier = Modifier
-                  .align(Alignment.TopEnd)
-                  .padding(top = 16.dp, end = 16.dp)
-                  .clickable { viewModel.exitFullscreen() }
-              ) {
-                Row(
-                  modifier = Modifier.padding(horizontal = 8.dp, vertical = 5.dp),
-                  verticalAlignment = Alignment.CenterVertically
-                ) {
-                  Icon(
-                    Icons.Filled.Close,
-                    contentDescription = "Exit",
-                    modifier = Modifier.size(13.dp),
-                    tint = Color.White
-                  )
-                  Spacer(modifier = Modifier.width(3.dp))
-                  Text(
-                    "Exit",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = Color.White
-                  )
-                }
-              }
             }
           }
           activePageSource != null -> {
@@ -1024,8 +995,13 @@ fun BrowserScreen(
             )
           }
           activeOverlay == ActiveOverlay.DOWNLOADS -> {
+            val wifiOnlyDownloads by viewModel.downloadController.wifiOnlyDownloads.collectAsStateWithLifecycle()
             DownloadsScreen(
               downloads = downloads,
+              wifiOnly = wifiOnlyDownloads,
+              onToggleWifiOnly = { viewModel.downloadController.setWifiOnlyDownloads(it) },
+              onPause = { viewModel.downloadController.pauseDownload(it) },
+              onResume = { viewModel.downloadController.resumeDownload(it) },
               onCancel = { viewModel.downloadController.cancelDownload(it) },
               onRetry = { viewModel.downloadController.retryDownload(it) },
               onOpen = {

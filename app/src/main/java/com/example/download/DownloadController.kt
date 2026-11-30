@@ -138,17 +138,67 @@ class DownloadController(
     launchDownload(restarted)
   }
 
+  private val _wifiOnlyDownloads = MutableStateFlow(false)
+  val wifiOnlyDownloads: StateFlow<Boolean> = _wifiOnlyDownloads.asStateFlow()
+
+  fun setWifiOnlyDownloads(enabled: Boolean) {
+    _wifiOnlyDownloads.value = enabled
+  }
+
+  fun isWifiConnected(): Boolean {
+    return try {
+      val cm = appContext.getSystemService(Context.CONNECTIVITY_SERVICE) as? android.net.ConnectivityManager ?: return true
+      val net = cm.activeNetwork ?: return false
+      val caps = cm.getNetworkCapabilities(net) ?: return false
+      caps.hasTransport(android.net.NetworkCapabilities.TRANSPORT_WIFI)
+    } catch (_: Throwable) {
+      true
+    }
+  }
+
   private fun launchDownload(record: DownloadRecord) {
+    if (_wifiOnlyDownloads.value && !isWifiConnected()) {
+      _downloads.update { list ->
+        list.map {
+          if (it.id == record.id) it.copy(status = DownloadStatus.PAUSED, errorMessage = "Waiting for Wi-Fi") else it
+        }
+      }
+      return
+    }
     val job = scope.launch(Dispatchers.IO) {
       executeDownload(record)
     }
     activeJobs[record.id] = job
   }
 
+  fun pauseDownload(id: String) {
+    activeJobs.remove(id)?.cancel()
+    _downloads.update { list ->
+      list.map {
+        if (it.id == id && it.status == DownloadStatus.DOWNLOADING) {
+          it.copy(status = DownloadStatus.PAUSED, errorMessage = "Paused")
+        } else it
+      }
+    }
+  }
+
+  fun resumeDownload(record: DownloadRecord) {
+    if (!UrlValidator.isSafeWebUrl(record.url)) return
+    if (_wifiOnlyDownloads.value && !isWifiConnected()) {
+      _downloads.update { list ->
+        list.map { if (it.id == record.id) it.copy(status = DownloadStatus.PAUSED, errorMessage = "Waiting for Wi-Fi") else it }
+      }
+      return
+    }
+    val resumed = record.copy(status = DownloadStatus.DOWNLOADING, errorMessage = null)
+    _downloads.update { list -> list.map { if (it.id == record.id) resumed else it } }
+    launchDownload(resumed)
+  }
+
   fun cancelDownload(id: String) {
     activeJobs.remove(id)?.cancel()
     _downloads.update { list ->
-      list.map { if (it.id == id && it.status == DownloadStatus.DOWNLOADING) it.copy(status = DownloadStatus.CANCELLED) else it }
+      list.map { if (it.id == id && (it.status == DownloadStatus.DOWNLOADING || it.status == DownloadStatus.PAUSED)) it.copy(status = DownloadStatus.CANCELLED) else it }
     }
   }
 

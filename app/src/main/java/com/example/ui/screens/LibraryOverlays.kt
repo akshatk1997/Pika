@@ -390,6 +390,10 @@ fun HistoryScreen(
 @Composable
 fun DownloadsScreen(
   downloads: List<DownloadRecord>,
+  wifiOnly: Boolean = false,
+  onToggleWifiOnly: (Boolean) -> Unit = {},
+  onPause: (String) -> Unit = {},
+  onResume: (DownloadRecord) -> Unit = {},
   onCancel: (String) -> Unit,
   onRetry: (DownloadRecord) -> Unit,
   onOpen: (DownloadRecord) -> Unit,
@@ -422,6 +426,27 @@ fun DownloadsScreen(
       horizontalAlignment = Alignment.CenterHorizontally
     ) {
       Column(modifier = Modifier.widthIn(max = 960.dp).fillMaxSize()) {
+        Row(
+          modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
+          horizontalArrangement = Arrangement.spacedBy(8.dp),
+          verticalAlignment = Alignment.CenterVertically
+        ) {
+          Text(
+            text = "Network:",
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+          )
+          FilterChip(
+            selected = !wifiOnly,
+            onClick = { onToggleWifiOnly(false) },
+            label = { Text("All Networks") }
+          )
+          FilterChip(
+            selected = wifiOnly,
+            onClick = { onToggleWifiOnly(true) },
+            label = { Text("Wi-Fi Only") }
+          )
+        }
         if (downloads.isEmpty()) {
           Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             Text(stringResource(R.string.downloads_empty), color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -461,6 +486,19 @@ fun DownloadsScreen(
                       )
                     }
                     if (dl.status == DownloadStatus.DOWNLOADING) {
+                      TextButton(onClick = { onPause(dl.id) }) {
+                        Text("Pause")
+                      }
+                      IconButton(
+                        onClick = { onCancel(dl.id) },
+                        modifier = Modifier.minimumInteractiveComponentSize()
+                      ) {
+                        Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.download_cancel))
+                      }
+                    } else if (dl.status == DownloadStatus.PAUSED) {
+                      TextButton(onClick = { onResume(dl) }) {
+                        Text("Start")
+                      }
                       IconButton(
                         onClick = { onCancel(dl.id) },
                         modifier = Modifier.minimumInteractiveComponentSize()
