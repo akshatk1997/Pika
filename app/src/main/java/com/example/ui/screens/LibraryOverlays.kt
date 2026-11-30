@@ -474,6 +474,7 @@ fun DownloadsScreen(
                       val statusLabel = when (dl.status) {
                         DownloadStatus.PENDING_CONSENT -> "Pending"
                         DownloadStatus.DOWNLOADING -> "Downloading"
+                        DownloadStatus.PAUSED -> "Paused"
                         DownloadStatus.COMPLETED -> "Completed"
                         DownloadStatus.CANCELLED -> "Cancelled"
                         DownloadStatus.FAILED -> "Failed"

@@ -147,7 +147,7 @@ class DownloadController(
 
   fun isWifiConnected(): Boolean {
     return try {
-      val cm = appContext.getSystemService(Context.CONNECTIVITY_SERVICE) as? android.net.ConnectivityManager ?: return true
+      val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE) as? android.net.ConnectivityManager ?: return true
       val net = cm.activeNetwork ?: return false
       val caps = cm.getNetworkCapabilities(net) ?: return false
       caps.hasTransport(android.net.NetworkCapabilities.TRANSPORT_WIFI)
