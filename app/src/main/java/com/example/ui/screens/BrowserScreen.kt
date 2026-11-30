@@ -869,7 +869,12 @@ fun BrowserScreen(
             val currentView = androidx.compose.ui.platform.LocalView.current
             androidx.compose.runtime.DisposableEffect(customView) {
               val activity = currentView.context as? android.app.Activity
+              val prevOrientation = activity?.requestedOrientation ?: android.content.pm.ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
               val window = activity?.window
+              try {
+                activity?.requestedOrientation = android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+              } catch (_: Throwable) {
+              }
               if (window != null) {
                 try {
                   val insetsController = androidx.core.view.WindowCompat.getInsetsController(window, window.decorView)
@@ -882,6 +887,12 @@ fun BrowserScreen(
                 }
               }
               onDispose {
+                if (viewModel.fullscreenView.value == null) {
+                  try {
+                    activity?.requestedOrientation = prevOrientation
+                  } catch (_: Throwable) {
+                  }
+                }
                 if (window != null && viewModel.fullscreenView.value == null) {
                   try {
                     val insetsController = androidx.core.view.WindowCompat.getInsetsController(window, window.decorView)
