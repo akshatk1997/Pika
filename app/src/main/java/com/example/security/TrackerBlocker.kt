@@ -22,6 +22,7 @@ object TrackerBlocker {
     "analytics.google.com",
     // uBlock Origin / AdGuard Programmatic, Native & Mobile Ad Networks
     "adsterra.com",
+    "fhgte.com",
     "a-ads.com",
     "coinzilla.com",
     "hilltopads.net",
