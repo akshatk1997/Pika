@@ -2338,9 +2338,7 @@ class WebViewPool(
         val host = UrlValidator.extractHost(failingUrl)
         // If an ad network or pop-under redirect failed (e.g. tsyndicate.com / ad.trans* SSL error),
         // do not display a full-page error overlay. Revert back to the video page cleanly.
-        if (TrackerBlocker.isAdOrPopunderNavigation(failingUrl) ||
-          reason.contains("ERR_BLOCKED_BY_CLIENT", ignoreCase = true)
-        ) {
+        if (TrackerBlocker.isAdOrPopunderNavigation(failingUrl)) {
           callbacks.onTrackerBlocked(tabId)
           try {
             if (view?.canGoBack() == true) {
