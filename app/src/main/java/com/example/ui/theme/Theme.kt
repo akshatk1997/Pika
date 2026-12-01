@@ -1,9 +1,6 @@
 package com.example.ui.theme
 
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.Font
-import androidx.compose.ui.text.font.FontFamily
-import com.example.R
 
 import android.content.Context
 import android.os.Build
@@ -129,35 +126,11 @@ fun FeatherTheme(
     else -> FeatherLightColorScheme
   }
   val reduceMotion = remember(context) { isReducedMotionEnabled(context) }
-  val typography = remember(nothingThemeEnabled) {
-    if (!nothingThemeEnabled) {
-      FeatherTypography
-    } else {
-      val dotFont = FontFamily(Font(R.font.nothing_dot))
-      FeatherTypography.copy(
-        displayLarge = FeatherTypography.displayLarge.copy(fontFamily = dotFont),
-        displayMedium = FeatherTypography.displayMedium.copy(fontFamily = dotFont),
-        displaySmall = FeatherTypography.displaySmall.copy(fontFamily = dotFont),
-        headlineLarge = FeatherTypography.headlineLarge.copy(fontFamily = dotFont),
-        headlineMedium = FeatherTypography.headlineMedium.copy(fontFamily = dotFont),
-        headlineSmall = FeatherTypography.headlineSmall.copy(fontFamily = dotFont),
-        titleLarge = FeatherTypography.titleLarge.copy(fontFamily = dotFont),
-        titleMedium = FeatherTypography.titleMedium.copy(fontFamily = dotFont),
-        titleSmall = FeatherTypography.titleSmall.copy(fontFamily = dotFont),
-        bodyLarge = FeatherTypography.bodyLarge.copy(fontFamily = dotFont),
-        bodyMedium = FeatherTypography.bodyMedium.copy(fontFamily = dotFont),
-        bodySmall = FeatherTypography.bodySmall.copy(fontFamily = dotFont),
-        labelLarge = FeatherTypography.labelLarge.copy(fontFamily = dotFont),
-        labelMedium = FeatherTypography.labelMedium.copy(fontFamily = dotFont),
-        labelSmall = FeatherTypography.labelSmall.copy(fontFamily = dotFont)
-      )
-    }
-  }
 
   CompositionLocalProvider(LocalReduceMotion provides reduceMotion) {
     MaterialTheme(
       colorScheme = colorScheme,
-      typography = typography,
+      typography = FeatherTypography,
       content = content
     )
   }
