@@ -627,6 +627,14 @@ fun SettingsScreen(
             )
             HorizontalDivider(modifier = Modifier.padding(vertical = 6.dp), color = MaterialTheme.colorScheme.outline.copy(alpha = 0.4f))
             SettingSwitchRow(
+              title = "Nothing Theme (Experimental)",
+              subtitle = "Monochrome OLED + Nothing Red (#D71921) accent inspired by Nothing OS",
+              checked = settings.nothingThemeEnabled,
+              tag = "setting_nothing_theme",
+              onCheckedChange = { v -> onUpdateSettings { it.copy(nothingThemeEnabled = v) } }
+            )
+            HorizontalDivider(modifier = Modifier.padding(vertical = 6.dp), color = MaterialTheme.colorScheme.outline.copy(alpha = 0.4f))
+            SettingSwitchRow(
               title = "Screen filter (eye care & dimmer)",
               subtitle = "Dims screen below system minimum with blue-light reduction",
               checked = settings.screenFilterEnabled,

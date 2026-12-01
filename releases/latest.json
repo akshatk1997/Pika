@@ -1,5 +1,5 @@
 {
-  "version": "2.1.7",
-  "downloadUrl": "https://github.com/akshatk1997/Pika/releases/download/v2.1.7/Kio-v2.1.7.apk",
-  "notes": "• Touch & Video Player Responsiveness Fix: Eliminated WebView touch-event consumption so all links, video players, and controls respond immediately.\n• 1-Second Hold Slide-Down Reload & Vertical Bookmarks: Accidental drag-reloads prevented and homepage bookmarks show icon above name.\n• UC-Style Download Manager & Sub-2MB Footprint: Pause/Start + Wi-Fi Only controls (< 2 MB)."
+  "version": "2.1.8",
+  "downloadUrl": "https://github.com/akshatk1997/Pika/releases/download/v2.1.8/Kio-v2.1.8.apk",
+  "notes": "• Nothing Theme (Experimental): Optional monochrome OLED + Nothing Red (#D71921) accent theme inspired by Nothing OS.\n• Touch & Video Responsiveness: Smooth WebView touch handling, 1s hold slide-down reload, and vertical homepage bookmarks.\n• UC-Style Download Manager & Sub-2MB Footprint: Pause/Start + Wi-Fi Only controls (< 2 MB)."
 }

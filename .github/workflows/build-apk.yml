@@ -72,12 +72,12 @@ jobs:
             exit 1
           fi
           mkdir -p releases
-          cp "$APK_PATH" releases/Kio-v2.1.7.apk
+          cp "$APK_PATH" releases/Kio-v2.1.8.apk
           cat <<EOF > releases/latest.json
           {
-            "version": "2.1.7",
-            "downloadUrl": "https://github.com/akshatk1997/Pika/releases/download/v2.1.7/Kio-v2.1.7.apk",
-            "notes": "• Touch & Video Player Responsiveness Fix: Eliminated WebView touch-event consumption so all links, video players, and controls respond immediately.\n• 1-Second Hold Slide-Down Reload & Vertical Bookmarks: Accidental drag-reloads prevented and homepage bookmarks show icon above name.\n• UC-Style Download Manager & Sub-2MB Footprint: Pause/Start + Wi-Fi Only controls (< 2 MB)."
+            "version": "2.1.8",
+            "downloadUrl": "https://github.com/akshatk1997/Pika/releases/download/v2.1.8/Kio-v2.1.8.apk",
+            "notes": "• Nothing Theme (Experimental): Optional monochrome OLED + Nothing Red (#D71921) accent theme inspired by Nothing OS.\n• Touch & Video Responsiveness: Smooth WebView touch handling, 1s hold slide-down reload, and vertical homepage bookmarks.\n• UC-Style Download Manager & Sub-2MB Footprint: Pause/Start + Wi-Fi Only controls (< 2 MB)."
           }
           EOF
           rm -f debug.keystore
@@ -86,25 +86,25 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add releases/Kio-v2.1.7.apk releases/latest.json keystore/kio-release.jks
+          git add releases/Kio-v2.1.8.apk releases/latest.json keystore/kio-release.jks
           if ! git diff --cached --quiet; then
-            git commit -m "Add signed release APK Kio-v2.1.7.apk and latest.json (< 2 MB) [skip ci]"
+            git commit -m "Add signed release APK Kio-v2.1.8.apk and latest.json (< 2 MB) [skip ci]"
             git push origin HEAD:main
           else
             echo "APK unchanged, skipping commit."
           fi
 
-      - name: Create or update GitHub Release v2.1.7
+      - name: Create or update GitHub Release v2.1.8
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          SIZE_BYTES=$(stat -c%s releases/Kio-v2.1.7.apk)
-          NOTES="Kio Browser v2.1.7 — Touch & Video Responsiveness Fix + Sub-2MB Performance (< 2 MB).\n\n- **Touch & Video Player Responsiveness:**\n  - Fixed WebView touch-event consumption so all links, video players, and controls respond immediately without freezing.\n- **Strict Constraint:** Release APK strictly under 2 MB (2,097,152 bytes)."
-          if gh release view v2.1.7 >/dev/null 2>&1; then
-            gh release upload v2.1.7 releases/Kio-v2.1.7.apk --clobber
-            gh release edit v2.1.7 --title "Kio v2.1.7 (< 2 MB)" --notes "$(printf "$NOTES")"
+          SIZE_BYTES=$(stat -c%s releases/Kio-v2.1.8.apk)
+          NOTES="Kio Browser v2.1.8 — Nothing Theme (Experimental) + Sub-2MB Performance (< 2 MB).\n\n- **Nothing Theme (Experimental):**\n  - Added an optional Nothing OS-inspired monochrome OLED + Nothing Red (#D71921) accent theme in Settings.\n- **Strict Constraint:** Release APK strictly under 2 MB (2,097,152 bytes)."
+          if gh release view v2.1.8 >/dev/null 2>&1; then
+            gh release upload v2.1.8 releases/Kio-v2.1.8.apk --clobber
+            gh release edit v2.1.8 --title "Kio v2.1.8 (< 2 MB)" --notes "$(printf "$NOTES")"
           else
-            gh release create v2.1.7 releases/Kio-v2.1.7.apk \
-              --title "Kio v2.1.7 (< 2 MB)" \
+            gh release create v2.1.8 releases/Kio-v2.1.8.apk \
+              --title "Kio v2.1.8 (< 2 MB)" \
               --notes "$(printf "$NOTES")"
           fi

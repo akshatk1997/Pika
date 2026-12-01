@@ -48,6 +48,40 @@ private val FeatherLightColorScheme = lightColorScheme(
   error = FeatherDangerRed
 )
 
+val NothingDarkColorScheme = darkColorScheme(
+  primary = Color(0xFFD71921),
+  onPrimary = Color.White,
+  primaryContainer = Color(0xFF2B090C),
+  onPrimaryContainer = Color(0xFFFFDAD8),
+  secondary = Color(0xFFE4E4E7),
+  onSecondary = Color(0xFF09090B),
+  background = Color(0xFF000000),
+  surface = Color(0xFF0D0D0D),
+  surfaceVariant = Color(0xFF18181B),
+  onBackground = Color(0xFFF4F4F5),
+  onSurface = Color(0xFFF4F4F5),
+  onSurfaceVariant = Color(0xFFA1A1AA),
+  outline = Color(0xFF27272A),
+  error = FeatherDangerRed
+)
+
+val NothingLightColorScheme = lightColorScheme(
+  primary = Color(0xFFD71921),
+  onPrimary = Color.White,
+  primaryContainer = Color(0xFFFFDAD8),
+  onPrimaryContainer = Color(0xFF410004),
+  secondary = Color(0xFF27272A),
+  onSecondary = Color.White,
+  background = Color(0xFFF4F4F5),
+  surface = Color(0xFFFFFFFF),
+  surfaceVariant = Color(0xFFE4E4E7),
+  onBackground = Color(0xFF09090B),
+  onSurface = Color(0xFF09090B),
+  onSurfaceVariant = Color(0xFF52525B),
+  outline = Color(0xFFD4D4D8),
+  error = FeatherDangerRed
+)
+
 val LocalReduceMotion = staticCompositionLocalOf { false }
 
 fun isReducedMotionEnabled(context: Context): Boolean {
@@ -67,6 +101,7 @@ fun isReducedMotionEnabled(context: Context): Boolean {
 fun FeatherTheme(
   themeMode: ThemeMode = ThemeMode.SYSTEM,
   dynamicColor: Boolean = false,
+  nothingThemeEnabled: Boolean = false,
   resolvedDarkTheme: Boolean? = null,
   content: @Composable () -> Unit
 ) {
@@ -77,6 +112,7 @@ fun FeatherTheme(
     ThemeMode.LIGHT -> false
   }
   val colorScheme = when {
+    nothingThemeEnabled -> if (darkTheme) NothingDarkColorScheme else NothingLightColorScheme
     dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
       try {
         if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)

@@ -319,6 +319,7 @@ class MainActivity : ComponentActivity() {
       FeatherTheme(
         themeMode = settings.themeMode,
         dynamicColor = settings.dynamicColor,
+        nothingThemeEnabled = settings.nothingThemeEnabled,
         resolvedDarkTheme = darkTheme
       ) {
         BrowserScreen(

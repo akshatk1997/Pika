@@ -216,6 +216,7 @@ data class SettingsState(
   val screenFilterType: ScreenFilterType = ScreenFilterType.WARM_AMBER,
   val screenFilterOpacity: Float = 0.35f,
   val cleanModeEnabled: Boolean = false,
+  val nothingThemeEnabled: Boolean = false,
   val oneHandedModeEnabled: Boolean = false,
   val oneHandedHandPreference: OneHandedPreference = OneHandedPreference.RIGHT,
   val grayscaleModeEnabled: Boolean = false
