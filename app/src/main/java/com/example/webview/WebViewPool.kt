@@ -1136,6 +1136,28 @@ class WebViewPool(
     }
   }
 
+  private fun applyNothingThemeCss(view: WebView) {
+    val js = """
+      (function() {
+        try {
+          if (document.getElementById('kio-nothing-theme')) return;
+          var style = document.createElement('style');
+          style.id = 'kio-nothing-theme';
+          style.textContent = 'html, body { background-color: #000000 !important; color: #F4F4F5 !important; } ' +
+            'body, p, span, div, h1, h2, h3, h4, h5, h6, li, td, th, input, button, textarea, select { ' +
+            'font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace !important; } ' +
+            'a, a * { color: #FF4D54 !important; } ' +
+            'video, img, canvas, svg, [class*="icon"], [class*="material"] { font-family: inherit !important; }';
+          (document.head || document.documentElement).appendChild(style);
+        } catch(e) {}
+      })();
+    """.trimIndent()
+    try {
+      view.evaluateJavascript(js, null)
+    } catch (_: Throwable) {
+    }
+  }
+
   fun applyCleanModeCss(view: WebView) {
     val js = """
       (function() {
@@ -2256,6 +2278,9 @@ class WebViewPool(
             }
             if (s.cleanModeEnabled) {
               applyCleanModeCss(view)
+            }
+            if (s.nothingThemeEnabled) {
+              applyNothingThemeCss(view)
             }
           }
           callbacks.onPageStarted(tabId, url)

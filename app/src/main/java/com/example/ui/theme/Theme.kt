@@ -1,6 +1,7 @@
 package com.example.ui.theme
 
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontFamily
 
 import android.content.Context
 import android.os.Build
@@ -126,11 +127,34 @@ fun FeatherTheme(
     else -> FeatherLightColorScheme
   }
   val reduceMotion = remember(context) { isReducedMotionEnabled(context) }
+  val typography = remember(nothingThemeEnabled) {
+    if (!nothingThemeEnabled) {
+      FeatherTypography
+    } else {
+      FeatherTypography.copy(
+        displayLarge = FeatherTypography.displayLarge.copy(fontFamily = FontFamily.Monospace),
+        displayMedium = FeatherTypography.displayMedium.copy(fontFamily = FontFamily.Monospace),
+        displaySmall = FeatherTypography.displaySmall.copy(fontFamily = FontFamily.Monospace),
+        headlineLarge = FeatherTypography.headlineLarge.copy(fontFamily = FontFamily.Monospace),
+        headlineMedium = FeatherTypography.headlineMedium.copy(fontFamily = FontFamily.Monospace),
+        headlineSmall = FeatherTypography.headlineSmall.copy(fontFamily = FontFamily.Monospace),
+        titleLarge = FeatherTypography.titleLarge.copy(fontFamily = FontFamily.Monospace),
+        titleMedium = FeatherTypography.titleMedium.copy(fontFamily = FontFamily.Monospace),
+        titleSmall = FeatherTypography.titleSmall.copy(fontFamily = FontFamily.Monospace),
+        bodyLarge = FeatherTypography.bodyLarge.copy(fontFamily = FontFamily.Monospace),
+        bodyMedium = FeatherTypography.bodyMedium.copy(fontFamily = FontFamily.Monospace),
+        bodySmall = FeatherTypography.bodySmall.copy(fontFamily = FontFamily.Monospace),
+        labelLarge = FeatherTypography.labelLarge.copy(fontFamily = FontFamily.Monospace),
+        labelMedium = FeatherTypography.labelMedium.copy(fontFamily = FontFamily.Monospace),
+        labelSmall = FeatherTypography.labelSmall.copy(fontFamily = FontFamily.Monospace)
+      )
+    }
+  }
 
   CompositionLocalProvider(LocalReduceMotion provides reduceMotion) {
     MaterialTheme(
       colorScheme = colorScheme,
-      typography = FeatherTypography,
+      typography = typography,
       content = content
     )
   }
