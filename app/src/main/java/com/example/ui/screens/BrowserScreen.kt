@@ -680,7 +680,6 @@ fun BrowserScreen(
                                   if (wasEngaged && progress >= 0.85f && wasHoldReady) {
                                     pullHaptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                                     viewModel.reloadOrStop()
-                                    return@setOnTouchListener true
                                   }
                                 }
                               }
@@ -690,9 +689,11 @@ fun BrowserScreen(
                                 isPressSlideEngaged = false
                                 pullStartX.floatValue = 0f
                                 pullStartY.floatValue = 0f
+                                pullHoldStartMs.longValue = 0L
+                                pullHoldReady = false
                               }
                             }
-                            isPressSlideEngaged
+                            false
                           }
                         },
                         onRelease = { container ->

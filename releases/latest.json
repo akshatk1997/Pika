@@ -1,5 +1,5 @@
 {
-  "version": "2.1.6",
-  "downloadUrl": "https://github.com/akshatk1997/Pika/releases/download/v2.1.6/Kio-v2.1.6.apk",
-  "notes": "• Clean Video Fullscreen: Removed top-right Exit popup in video fullscreen mode with automatic landscape rotation.\n• UC-Style Download Manager: Added Pause/Start controls and Network Mode selector (All Networks / Wi-Fi Only).\n• Tab Groups & Media Controls: Chrome-style bottom tab group strip and Material You media notification with seekbar (< 2 MB)."
+  "version": "2.1.7",
+  "downloadUrl": "https://github.com/akshatk1997/Pika/releases/download/v2.1.7/Kio-v2.1.7.apk",
+  "notes": "• Touch & Video Player Responsiveness Fix: Eliminated WebView touch-event consumption so all links, video players, and controls respond immediately.\n• 1-Second Hold Slide-Down Reload & Vertical Bookmarks: Accidental drag-reloads prevented and homepage bookmarks show icon above name.\n• UC-Style Download Manager & Sub-2MB Footprint: Pause/Start + Wi-Fi Only controls (< 2 MB)."
 }
