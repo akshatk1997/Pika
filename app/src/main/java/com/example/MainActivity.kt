@@ -392,6 +392,18 @@ class MainActivity : ComponentActivity() {
     }
   }
 
+  override fun onResume() {
+    super.onResume()
+    try {
+      val tab = viewModel.activeTab()
+      viewModel.webViewPool.getLiveWebView(tab.id)?.let { wv ->
+        wv.onResume()
+        wv.resumeTimers()
+      }
+    } catch (_: Throwable) {
+    }
+  }
+
   override fun onStop() {
     super.onStop()
     try {

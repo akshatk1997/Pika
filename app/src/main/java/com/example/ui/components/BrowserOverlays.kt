@@ -442,10 +442,10 @@ fun NewTabHomeView(
             }
           }
         } else {
-          val bookmarkRows = bookmarks.take(8).chunked(2)
+          val bookmarkRows = bookmarks.take(8).chunked(4)
           Column(
             modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
+            verticalArrangement = Arrangement.spacedBy(12.dp)
           ) {
             bookmarkRows.forEach { rowItems ->
               Row(
@@ -467,31 +467,33 @@ fun NewTabHomeView(
                       .clickable { onOpenBookmark(bm.url) }
                       .testTag("home_bookmark_${bm.id}")
                   ) {
-                    Row(
-                      modifier = Modifier.padding(horizontal = 12.dp, vertical = 11.dp),
-                      verticalAlignment = Alignment.CenterVertically
+                    Column(
+                      modifier = Modifier.padding(horizontal = 8.dp, vertical = 12.dp),
+                      horizontalAlignment = Alignment.CenterHorizontally,
+                      verticalArrangement = Arrangement.Center
                     ) {
                       SiteFavicon(
                         url = bm.url,
                         fallbackInitial = initial,
                         accentColor = primaryAccent,
-                        size = 34.dp,
-                        cornerRadius = 10.dp
+                        size = 42.dp,
+                        cornerRadius = 12.dp
                       )
-                      Spacer(modifier = Modifier.width(10.dp))
+                      Spacer(modifier = Modifier.height(8.dp))
                       Text(
                         text = siteName,
-                        style = MaterialTheme.typography.titleSmall,
+                        style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.Medium,
                         color = titleColor,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f)
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.fillMaxWidth()
                       )
                     }
                   }
                 }
-                if (rowItems.size == 1) {
+                repeat(4 - rowItems.size) {
                   Spacer(modifier = Modifier.weight(1f))
                 }
               }

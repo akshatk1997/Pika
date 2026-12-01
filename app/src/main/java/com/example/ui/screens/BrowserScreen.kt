@@ -517,6 +517,8 @@ fun BrowserScreen(
                   var pullProgress by remember { mutableFloatStateOf(0f) }
                   val pullStartX = remember { mutableFloatStateOf(0f) }
                   val pullStartY = remember { mutableFloatStateOf(0f) }
+                  val pullHoldStartMs = remember { androidx.compose.runtime.mutableLongStateOf(0L) }
+                  var pullHoldReady by remember { mutableStateOf(false) }
                   var isPressSlideEngaged by remember { mutableStateOf(false) }
                   val pullHaptic = LocalHapticFeedback.current
                   val webContainerVisibility = if (hasFullOverlay && !settings.backgroundPlayEnabled) View.INVISIBLE else View.VISIBLE
@@ -625,6 +627,8 @@ fun BrowserScreen(
                                   pullStartY.floatValue = event.y
                                   pullProgress = 0f
                                   isPressSlideEngaged = false
+                                  pullHoldStartMs.longValue = 0L
+                                  pullHoldReady = false
                                   if (!isNavBarVisible) isNavBarVisible = true
                                 }
                                 MotionEvent.ACTION_MOVE -> {
@@ -636,7 +640,7 @@ fun BrowserScreen(
                                   val dy = event.y - pullStartY.floatValue
                                   val dx = kotlin.math.abs(event.x - pullStartX.floatValue)
 
-                                  // Only activate reload when user deliberately presses (>= 150ms) and slides down vertically, not on rapid scrolling or video interaction
+                                  // Only activate reload when user deliberately presses (>= 150ms) and slides down vertically
                                   if (!isPressSlideEngaged && pressDuration >= 150L && dy > slopPx * 1.2f && dy > dx * 1.8f) {
                                     isPressSlideEngaged = true
                                     pullHaptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
@@ -644,23 +648,36 @@ fun BrowserScreen(
 
                                   if (isPressSlideEngaged && dy > slopPx && dy > dx * 1.5f && pullStartY.floatValue > 0f) {
                                     val newProgress = ((dy - slopPx) / triggerPx).coerceIn(0f, 1f)
-                                    if (newProgress >= 0.85f && pullProgress < 0.85f) {
-                                      pullHaptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                    if (newProgress >= 0.85f) {
+                                      if (pullHoldStartMs.longValue == 0L) {
+                                        pullHoldStartMs.longValue = event.eventTime
+                                      } else if (!pullHoldReady && event.eventTime - pullHoldStartMs.longValue >= 900L) {
+                                        pullHoldReady = true
+                                        pullHaptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                      }
+                                    } else {
+                                      pullHoldStartMs.longValue = 0L
+                                      pullHoldReady = false
                                     }
                                     pullProgress = newProgress
                                   } else if (dy <= 0f) {
                                     pullProgress = 0f
                                     isPressSlideEngaged = false
+                                    pullHoldStartMs.longValue = 0L
+                                    pullHoldReady = false
                                   }
                                 }
                                 MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
                                   val wasEngaged = isPressSlideEngaged
                                   val progress = pullProgress
+                                  val wasHoldReady = pullHoldReady
                                   pullProgress = 0f
                                   isPressSlideEngaged = false
                                   pullStartX.floatValue = 0f
                                   pullStartY.floatValue = 0f
-                                  if (wasEngaged && progress >= 0.85f) {
+                                  pullHoldStartMs.longValue = 0L
+                                  pullHoldReady = false
+                                  if (wasEngaged && progress >= 0.85f && wasHoldReady) {
                                     pullHaptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                                     viewModel.reloadOrStop()
                                     return@setOnTouchListener true
