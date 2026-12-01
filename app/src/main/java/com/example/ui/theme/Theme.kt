@@ -1,5 +1,7 @@
 package com.example.ui.theme
 
+import androidx.compose.ui.graphics.Color
+
 import android.content.Context
 import android.os.Build
 import android.provider.Settings
