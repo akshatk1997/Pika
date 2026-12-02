@@ -311,6 +311,18 @@ class MediaPlaybackService : Service() {
     }
   }
 
+  private fun formatDuration(ms: Long): String {
+    val totalSeconds = (ms / 1000L).coerceAtLeast(0L)
+    val hours = totalSeconds / 3600L
+    val minutes = (totalSeconds % 3600L) / 60L
+    val seconds = totalSeconds % 60L
+    return if (hours > 0L) {
+      String.format("%d:%02d:%02d", hours, minutes, seconds)
+    } else {
+      String.format("%d:%02d", minutes, seconds)
+    }
+  }
+
   private fun buildNotification(): Notification {
     val openIntent = Intent(this, MainActivity::class.java).apply {
       flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
@@ -342,6 +354,11 @@ class MediaPlaybackService : Service() {
     val playPauseIcon = if (isPlaying) R.drawable.ic_media_pause else R.drawable.ic_media_play
     val playPauseText = if (isPlaying) "Pause" else "Play"
     val subtitle = if (isPlaying) currentDomain else "$currentDomain • Paused"
+    val timeText = if (durationMs > 0L) {
+      "${formatDuration(positionMs)} / ${formatDuration(durationMs)}"
+    } else {
+      null
+    }
 
     val builder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
       Notification.Builder(this, CHANNEL_ID)
@@ -354,6 +371,7 @@ class MediaPlaybackService : Service() {
       .setSmallIcon(R.drawable.ic_notification)
       .setContentTitle(currentTitle)
       .setContentText(subtitle)
+      .apply { if (timeText != null) setSubText(timeText) }
       .setContentIntent(contentPendingIntent)
       .setOngoing(isPlaying)
       .setOnlyAlertOnce(true)
