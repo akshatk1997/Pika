@@ -1,5 +1,5 @@
 {
-  "version": "2.1.8",
-  "downloadUrl": "https://github.com/akshatk1997/Pika/releases/download/v2.1.8/Kio-v2.1.8.apk",
-  "notes": "• Nothing Theme (Experimental): Optional monochrome OLED + Nothing Red (#D71921) accent theme inspired by Nothing OS.\n• Touch & Video Responsiveness: Smooth WebView touch handling, 1s hold slide-down reload, and vertical homepage bookmarks.\n• UC-Style Download Manager & Sub-2MB Footprint: Pause/Start + Wi-Fi Only controls (< 2 MB)."
+  "version": "2.1.9",
+  "downloadUrl": "https://github.com/akshatk1997/Pika/releases/download/v2.1.9/Kio-v2.1.9.apk",
+  "notes": "• Media Notification: Shows duration/position, updated Kio logo, and Android 13-17 wavy media slider.\n• Strict Constraint: Release APK strictly under 2 MB (2,097,152 bytes)."
 }
