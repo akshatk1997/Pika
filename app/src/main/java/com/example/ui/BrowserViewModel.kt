@@ -1850,19 +1850,19 @@ class BrowserViewModel(application: Application) : AndroidViewModel(application)
           val durMs = unquoted.optLong("durationMs", 0L)
           val posMs = unquoted.optLong("positionMs", 0L)
 
-          if (isPlaying || (forceStart && mediaCount > 0)) {
+          if (isPlaying) {
             val pageTitle = docTitle.ifBlank { tab.title }.ifBlank { "Web Stream" }
             val host = UrlValidator.extractHost(tab.url).ifEmpty { "Playing" }
             MediaPlaybackService.start(
               context = appContext,
               title = pageTitle,
               domain = host,
-              isPlaying = isPlaying,
+              isPlaying = true,
               artworkUrl = artUrl,
               durationMs = durMs,
               positionMs = posMs
             )
-          } else if (mediaCount == 0 && MediaPlaybackService.isServiceRunning) {
+          } else if (MediaPlaybackService.isServiceRunning) {
             MediaPlaybackService.stop(appContext)
           }
         } catch (_: Throwable) {
