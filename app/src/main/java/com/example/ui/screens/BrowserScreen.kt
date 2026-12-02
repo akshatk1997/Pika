@@ -1206,6 +1206,10 @@ fun BrowserScreen(
         // and provides exclusive Private-Mode-Only Safety Tools instead.
         val gridActions = if (isPrivate) {
           listOf(
+            QuickActionItem(Icons.Filled.Refresh, "Reload", hasUrl) {
+              showQuickSheet = false
+              viewModel.reloadOrStop()
+            },
             QuickActionItem(FeatherIcons.PrivateMask, stringResource(R.string.action_new_private_tab), true) {
               showQuickSheet = false
               viewModel.openNewTab(isPrivate = true)
@@ -1298,6 +1302,10 @@ fun BrowserScreen(
           )
         } else {
           listOf(
+            QuickActionItem(Icons.Filled.Refresh, "Reload", hasUrl) {
+              showQuickSheet = false
+              viewModel.reloadOrStop()
+            },
             QuickActionItem(FeatherIcons.PrivateMask, stringResource(R.string.action_new_private_tab), true) {
               showQuickSheet = false
               viewModel.openNewTab(isPrivate = true)

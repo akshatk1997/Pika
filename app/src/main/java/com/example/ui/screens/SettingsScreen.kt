@@ -438,7 +438,7 @@ fun SettingsScreen(
 
         SettingsFolder.GENERAL -> {
           SettingsCategoryHeader("Basics", Modifier.widthIn(max = 720.dp))
-          SettingsSectionCard("Search Engine", Modifier.widthIn(max = 720.dp)) {
+          SettingsSectionCard("Search Engine", Modifier.widthIn(max = 720.dp), icon = Icons.Filled.Search) {
             SearchEngine.entries.forEach { engine ->
               Row(
                 modifier = Modifier
@@ -538,7 +538,7 @@ fun SettingsScreen(
 
         SettingsFolder.APPEARANCE -> {
           SettingsCategoryHeader("Display & Accessibility", Modifier.widthIn(max = 720.dp))
-          SettingsSectionCard("Appearance & Display", Modifier.widthIn(max = 720.dp)) {
+          SettingsSectionCard("Appearance & Display", Modifier.widthIn(max = 720.dp), icon = FeatherIcons.EyeFilter) {
             Text("Theme", style = MaterialTheme.typography.titleMedium)
             Spacer(modifier = Modifier.height(6.dp))
             FlowRow(
@@ -666,7 +666,7 @@ fun SettingsScreen(
 
         SettingsFolder.PRIVACY -> {
           SettingsCategoryHeader("Privacy & Security", Modifier.widthIn(max = 720.dp))
-          SettingsSectionCard("Shield & Tracking Protection", Modifier.widthIn(max = 720.dp)) {
+          SettingsSectionCard("Shield & Tracking Protection", Modifier.widthIn(max = 720.dp), icon = FeatherIcons.Shield) {
             SettingSwitchRow(
               title = "HTTPS-Only mode",
               subtitle = "Warn before unencrypted connections",
@@ -796,7 +796,7 @@ fun SettingsScreen(
 
         SettingsFolder.DATA_SAVER -> {
           SettingsCategoryHeader("Advanced", Modifier.widthIn(max = 720.dp))
-          SettingsSectionCard("Data Saver & Bandwidth", Modifier.widthIn(max = 720.dp)) {
+          SettingsSectionCard("Data Saver & Bandwidth", Modifier.widthIn(max = 720.dp), icon = FeatherIcons.Download) {
             SettingSwitchRow(
               title = "Data saver mode",
               subtitle = "Compress web traffic, send Save-Data header, and avoid background data usage",
@@ -881,7 +881,7 @@ fun SettingsScreen(
           val faqs = remember {
             listOf(
               "Why is Kio so fast and lightweight?" to
-                "Kio is architected with zero tracking bloat, hardware-accelerated 120Hz/60Hz rendering, and direct native memory management — all engineered strictly under 2 MB.",
+                "Kio is architected with zero tracking bloat, hardware-accelerated 120Hz/60Hz rendering, and direct native memory management for ultra-fast browsing.",
               "How do I sniff and download videos and media?" to
                 "Tap the menu (⋮) → Media to view detected video/audio streams on the current page. You can download the stream, copy its direct URL, or play it in external video players like VLC.",
               "How do I save all images from a webpage?" to
@@ -1063,14 +1063,14 @@ fun SettingsScreen(
               )
               Spacer(modifier = Modifier.height(8.dp))
               Text(
-                text = "High-performance, privacy-hardened Android web browser with hardware-accelerated rendering and on-device text narration — engineered strictly under 2 MB.",
+                text = "High-performance, privacy-hardened Android web browser with hardware-accelerated rendering and on-device text narration.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
               )
             }
           }
 
-          SettingsSectionCard("Software Update", Modifier.widthIn(max = 720.dp)) {
+          SettingsSectionCard("Software Update", Modifier.widthIn(max = 720.dp), icon = FeatherIcons.Download) {
             Row(
               modifier = Modifier
                 .fillMaxWidth()
@@ -1325,7 +1325,8 @@ private fun ClearOptionRow(label: String, checked: Boolean, onChange: (Boolean) 
 private fun SettingsSectionCard(
   title: String,
   modifier: Modifier = Modifier,
-  content: @Composable () -> Unit
+  icon: androidx.compose.ui.graphics.vector.ImageVector? = null,
+  content: @Composable ColumnScope.() -> Unit
 ) {
   Card(
     shape = RoundedCornerShape(18.dp),
@@ -1334,13 +1335,34 @@ private fun SettingsSectionCard(
     modifier = modifier.fillMaxWidth()
   ) {
     Column(modifier = Modifier.padding(16.dp)) {
-      Text(
-        text = title.uppercase(),
-        style = MaterialTheme.typography.labelMedium,
-        fontWeight = FontWeight.SemiBold,
-        color = MaterialTheme.colorScheme.primary
-      )
-      Spacer(modifier = Modifier.height(8.dp))
+      Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+      ) {
+        if (icon != null) {
+          Surface(
+            shape = RoundedCornerShape(8.dp),
+            color = MaterialTheme.colorScheme.primary.copy(alpha = 0.14f),
+            modifier = Modifier.size(26.dp)
+          ) {
+            Box(contentAlignment = Alignment.Center) {
+              Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(15.dp)
+              )
+            }
+          }
+        }
+        Text(
+          text = title.uppercase(),
+          style = MaterialTheme.typography.labelMedium,
+          fontWeight = FontWeight.SemiBold,
+          color = MaterialTheme.colorScheme.primary
+        )
+      }
+      Spacer(modifier = Modifier.height(10.dp))
       content()
     }
   }
