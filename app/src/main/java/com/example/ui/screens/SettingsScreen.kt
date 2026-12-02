@@ -1326,7 +1326,7 @@ private fun SettingsSectionCard(
   title: String,
   modifier: Modifier = Modifier,
   icon: androidx.compose.ui.graphics.vector.ImageVector? = null,
-  content: @Composable ColumnScope.() -> Unit
+  content: @Composable () -> Unit
 ) {
   Card(
     shape = RoundedCornerShape(18.dp),
