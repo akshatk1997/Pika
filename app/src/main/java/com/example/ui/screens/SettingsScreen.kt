@@ -1102,8 +1102,7 @@ fun SettingsScreen(
               Text(
                 text = "© 2026 Qiplo Productions Pvt. Ltd. All rights reserved.",
                 style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.78f),
-                textAlign = TextAlign.Center
+                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.78f)
               )
               Spacer(modifier = Modifier.height(8.dp))
               Text(
