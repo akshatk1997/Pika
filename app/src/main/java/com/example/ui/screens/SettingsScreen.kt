@@ -839,6 +839,14 @@ fun SettingsScreen(
               tag = "setting_background_play",
               onCheckedChange = { v -> onUpdateSettings { it.copy(backgroundPlayEnabled = v) } }
             )
+            HorizontalDivider(modifier = Modifier.padding(vertical = 6.dp), color = MaterialTheme.colorScheme.outline.copy(alpha = 0.4f))
+            SettingSwitchRow(
+              title = "Studio Hi-Fi Audio",
+              subtitle = "Enhance streaming video & audio with studio clarity, rich bass, and balanced dynamics",
+              checked = settings.studioAudioEnabled,
+              tag = "setting_studio_audio",
+              onCheckedChange = { v -> onUpdateSettings { it.copy(studioAudioEnabled = v) } }
+            )
           }
         }
 

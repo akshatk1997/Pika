@@ -815,6 +815,7 @@ class WebViewPool(
       applyDesktopModeEngine(wv, uaMode == UserAgentMode.DESKTOP)
       applyThemeMode(wv, isDark, settingsState.nightWebMode)
       applyAdBlocker(wv, settingsState.trackerBlockingEnabled || settingsState.zeroToleranceAdBlock, settingsState.zeroToleranceAdBlock)
+      applyStudioAudio(wv, settingsState.studioAudioEnabled)
       applyBackgroundPlay(wv, settingsState.backgroundPlayEnabled)
       applyDataSaver(wv, settingsState.dataSaverEnabled)
       applyVideoCompatibilityEngine(wv)
@@ -1359,6 +1360,61 @@ class WebViewPool(
       webView.evaluateJavascript(js, null)
     } catch (_: Throwable) {
     }
+  }
+
+  private fun applyStudioAudio(webView: WebView, enabled: Boolean) {
+    val js = if (enabled) {
+      """
+      (function(){
+        try {
+          if (window.__kio_studio_audio) return;
+          window.__kio_studio_audio = true;
+          var AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          var ctx = null;
+          function enhanceEl(el) {
+            try {
+              if (!el || el.__kio_enhanced) return;
+              el.__kio_enhanced = true;
+              if (!ctx) ctx = new AC();
+              if (ctx.state === 'suspended') ctx.resume().catch(function(){});
+              var src = ctx.createMediaElementSource(el);
+              var bass = ctx.createBiquadFilter();
+              bass.type = 'lowshelf';
+              bass.frequency.value = 110;
+              bass.gain.value = 3.5;
+              var clarity = ctx.createBiquadFilter();
+              clarity.type = 'highshelf';
+              clarity.frequency.value = 4200;
+              clarity.gain.value = 3.0;
+              var comp = ctx.createDynamicsCompressor();
+              comp.threshold.value = -18;
+              comp.knee.value = 24;
+              comp.ratio.value = 3;
+              comp.attack.value = 0.005;
+              comp.release.value = 0.2;
+              src.connect(bass);
+              bass.connect(clarity);
+              clarity.connect(comp);
+              comp.connect(ctx.destination);
+            } catch(e) {}
+          }
+          function scan() {
+            var els = document.querySelectorAll('video, audio');
+            for (var i = 0; i < els.length; i++) enhanceEl(els[i]);
+          }
+          scan();
+          if (!window.__kio_studio_obs && typeof MutationObserver !== 'undefined') {
+            window.__kio_studio_obs = new MutationObserver(scan);
+            window.__kio_studio_obs.observe(document.documentElement || document, { childList: true, subtree: true });
+          }
+        } catch(e) {}
+      })();
+      """.trimIndent()
+    } else {
+      "try { window.__kio_studio_audio = false; } catch(e) {}"
+    }
+    try { webView.evaluateJavascript(js, null) } catch (_: Throwable) {}
   }
 
   private fun applyAdBlocker(webView: WebView, enabled: Boolean, zeroTolerance: Boolean = false) {
