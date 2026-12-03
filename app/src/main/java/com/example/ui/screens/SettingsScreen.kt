@@ -245,7 +245,7 @@ fun SettingsScreen(
                 Column(modifier = Modifier.weight(1f)) {
                   Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                      text = "Update Available",
+                      text = "New Update Available!",
                       style = MaterialTheme.typography.titleSmall,
                       fontWeight = FontWeight.Bold,
                       color = MaterialTheme.colorScheme.onSurface
