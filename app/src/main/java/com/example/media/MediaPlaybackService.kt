@@ -338,12 +338,12 @@ class MediaPlaybackService : Service() {
       val intent = Intent(this, MediaPlaybackService::class.java).apply {
         this.action = action
       }
-      return PendingIntent.getService(
-        this,
-        requestCode,
-        intent,
-        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-      )
+      val flags = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+      return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+        PendingIntent.getForegroundService(this, requestCode, intent, flags)
+      } else {
+        PendingIntent.getService(this, requestCode, intent, flags)
+      }
     }
 
     val prevIntent = createActionPendingIntent(ACTION_PREV, 1)
@@ -413,8 +413,10 @@ class MediaPlaybackService : Service() {
                 raw
               }
               currentArtwork = scaled
-              updateMediaSessionState()
-              updateNotification()
+              android.os.Handler(android.os.Looper.getMainLooper()).post {
+                updateMediaSessionState()
+                updateNotification()
+              }
             }
           }
         } finally {
