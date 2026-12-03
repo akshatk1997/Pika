@@ -1091,13 +1091,20 @@ fun SettingsScreen(
                 border = BorderStroke(0.6.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.35f))
               ) {
                 Text(
-                  text = "Powered By Qiplo Productions Private Limited",
+                  text = "Powered By Qiplo Productions Pvt. Ltd.",
                   style = MaterialTheme.typography.labelMedium,
                   fontWeight = FontWeight.Medium,
                   color = MaterialTheme.colorScheme.onSurfaceVariant,
                   modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp)
                 )
               }
+              Spacer(modifier = Modifier.height(6.dp))
+              Text(
+                text = "© 2026 Qiplo Productions Pvt. Ltd. All rights reserved.",
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.78f),
+                textAlign = TextAlign.Center
+              )
               Spacer(modifier = Modifier.height(8.dp))
               Text(
                 text = "High-performance, privacy-hardened Android web browser with hardware-accelerated rendering and on-device text narration.",
