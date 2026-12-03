@@ -1633,6 +1633,8 @@ class BrowserViewModel(application: Application) : AndroidViewModel(application)
       })();
     """.trimIndent()
     try {
+      webView.onResume()
+      webView.resumeTimers()
       webView.evaluateJavascript(js, null)
     } catch (_: Throwable) {
     }
@@ -1744,6 +1746,8 @@ class BrowserViewModel(application: Application) : AndroidViewModel(application)
       else -> return
     }
     try {
+      webView.onResume()
+      webView.resumeTimers()
       webView.evaluateJavascript(js, null)
     } catch (_: Throwable) {
     }
