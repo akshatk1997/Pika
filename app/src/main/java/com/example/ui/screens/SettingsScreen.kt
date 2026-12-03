@@ -209,66 +209,66 @@ fun SettingsScreen(
           // New Update Available Option / Banner Card at the Top of Settings
           if (availableUpdate != null) {
             Card(
-              shape = RoundedCornerShape(18.dp),
-              border = BorderStroke(1.2.dp, Color(0xFF38BDF8)),
+              shape = RoundedCornerShape(20.dp),
+              border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.45f)),
               colors = CardDefaults.cardColors(
-                containerColor = if (resolvedDark) Color(0xFF0C1929) else Color(0xFFE0F2FE)
+                containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = if (resolvedDark) 0.35f else 0.55f)
               ),
               modifier = Modifier
                 .widthIn(max = 720.dp)
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(18.dp))
+                .clip(RoundedCornerShape(20.dp))
                 .clickable {
                   onDownloadUpdate(availableUpdate.downloadUrl, availableUpdate.versionName)
                 }
                 .testTag("settings_update_available_card")
             ) {
               Row(
-                modifier = Modifier.padding(14.dp),
+                modifier = Modifier.padding(16.dp),
                 verticalAlignment = Alignment.CenterVertically
               ) {
                 Surface(
-                  shape = RoundedCornerShape(12.dp),
-                  color = Color(0xFF38BDF8).copy(alpha = 0.2f),
-                  modifier = Modifier.size(44.dp)
+                  shape = RoundedCornerShape(14.dp),
+                  color = MaterialTheme.colorScheme.primary.copy(alpha = 0.16f),
+                  modifier = Modifier.size(46.dp)
                 ) {
                   Box(contentAlignment = Alignment.Center) {
                     Icon(
                       imageVector = FeatherIcons.Download,
                       contentDescription = "New update available",
-                      tint = Color(0xFF38BDF8),
-                      modifier = Modifier.size(24.dp)
+                      tint = MaterialTheme.colorScheme.primary,
+                      modifier = Modifier.size(22.dp)
                     )
                   }
                 }
-                Spacer(modifier = Modifier.width(12.dp))
+                Spacer(modifier = Modifier.width(14.dp))
                 Column(modifier = Modifier.weight(1f)) {
                   Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                      text = "New Update Available!",
+                      text = "Update Available",
                       style = MaterialTheme.typography.titleSmall,
                       fontWeight = FontWeight.Bold,
-                      color = if (resolvedDark) Color(0xFFF0F9FF) else Color(0xFF0369A1)
+                      color = MaterialTheme.colorScheme.onSurface
                     )
-                    Spacer(modifier = Modifier.width(6.dp))
+                    Spacer(modifier = Modifier.width(8.dp))
                     Surface(
-                      shape = RoundedCornerShape(6.dp),
-                      color = Color(0xFF38BDF8)
+                      shape = RoundedCornerShape(8.dp),
+                      color = MaterialTheme.colorScheme.primary
                     ) {
                       Text(
                         text = "v${availableUpdate.versionName}",
                         style = MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.Bold,
-                        color = Color.Black,
-                        modifier = Modifier.padding(horizontal = 5.dp, vertical = 1.dp)
+                        color = MaterialTheme.colorScheme.onPrimary,
+                        modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp)
                       )
                     }
                   }
-                  Spacer(modifier = Modifier.height(2.dp))
+                  Spacer(modifier = Modifier.height(3.dp))
                   Text(
-                    text = "Tap to download automatically without hassle",
+                    text = "Tap to download and install the latest release",
                     style = MaterialTheme.typography.bodySmall,
-                    color = if (resolvedDark) Color(0xFFBAE6FD) else Color(0xFF0284C7)
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                   )
                   if (availableUpdate.releaseNotes.isNotBlank()) {
                     Spacer(modifier = Modifier.height(6.dp))

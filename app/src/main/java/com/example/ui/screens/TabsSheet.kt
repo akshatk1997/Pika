@@ -195,7 +195,7 @@ fun TabsSheet(
             leadingIcon = {
               Icon(Icons.Filled.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))
             },
-            label = { Text("Recent (${closedTabs.size})", maxLines = 1, softWrap = false) },
+            label = { Text("Recent", maxLines = 1, softWrap = false) },
             modifier = Modifier.testTag("tabs_filter_recent")
           )
           Spacer(modifier = Modifier.weight(1f))
