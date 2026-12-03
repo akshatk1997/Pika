@@ -676,6 +676,7 @@ class BrowserViewModel(application: Application) : AndroidViewModel(application)
   init {
     cleanExtensionStorage(appContext)
     refreshBookmarks()
+    com.example.media.StudioAudioEngine.setEnabled(_settings.value.studioAudioEnabled)
     refreshHistory()
     webViewPool.trimMemoryAndDiskCaches(_activeTabId.value, aggressive = false)
 
@@ -2254,6 +2255,7 @@ class BrowserViewModel(application: Application) : AndroidViewModel(application)
     val updated = transform(_settings.value)
     _settings.value = updated
     settingsRepo.saveSettings(updated)
+    com.example.media.StudioAudioEngine.setEnabled(updated.studioAudioEnabled)
     if (updated.retainOpenTabs) {
       settingsRepo.saveRetainedTabs(_tabs.value, _activeTabId.value)
     } else {
