@@ -1426,6 +1426,36 @@ class WebViewPool(
         window.__kio_adblock_installed = true;
 
         try {
+          if (${if (zeroTolerance) "true" else "false"}) {
+            var zId = 'kio-adblock-zero-tolerance-style';
+            if (!document.getElementById(zId)) {
+              var zs = document.createElement('style');
+              zs.id = zId;
+              zs.textContent = [
+                'ins.adsbygoogle',
+                '[data-ad]',
+                '[data-ad-slot]',
+                '[data-ad-client]',
+                '[id*="ad-banner"]',
+                '[class*="ad-banner"]',
+                '[class*="ad-container"]',
+                '[class*="ad-wrapper"]',
+                '[class*="sponsored"]',
+                '[aria-label*="advertisement" i]',
+                '[aria-label*="sponsored" i]',
+                'iframe[src*="doubleclick"]',
+                'iframe[src*="googlesyndication"]',
+                'iframe[src*="adservice"]',
+                'iframe[id*="google_ads"]',
+                '.ytp-ad-module'
+              ].join(',') + ' { display: none !important; visibility: hidden !important; height: 0 !important; min-height: 0 !important; pointer-events: none !important; }';
+              (document.head || document.documentElement).appendChild(zs);
+            }
+            window.open = function() { return null; };
+          }
+        } catch(e) {}
+
+        try {
           var styleId = 'kio-adblock-shield-style';
           if (!document.getElementById(styleId)) {
             var s = document.createElement('style');
