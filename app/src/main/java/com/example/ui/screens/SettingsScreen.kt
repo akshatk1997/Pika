@@ -223,104 +223,112 @@ fun SettingsScreen(
                 }
                 .testTag("settings_update_available_card")
             ) {
-              Row(
+              Column(
                 modifier = Modifier.padding(16.dp),
-                verticalAlignment = Alignment.CenterVertically
+                verticalArrangement = Arrangement.spacedBy(12.dp)
               ) {
-                Surface(
-                  shape = RoundedCornerShape(14.dp),
-                  color = MaterialTheme.colorScheme.primary.copy(alpha = 0.16f),
-                  modifier = Modifier.size(46.dp)
+                Row(
+                  modifier = Modifier.fillMaxWidth(),
+                  verticalAlignment = Alignment.CenterVertically
                 ) {
-                  Box(contentAlignment = Alignment.Center) {
-                    Icon(
-                      imageVector = FeatherIcons.Download,
-                      contentDescription = "New update available",
-                      tint = MaterialTheme.colorScheme.primary,
-                      modifier = Modifier.size(22.dp)
-                    )
-                  }
-                }
-                Spacer(modifier = Modifier.width(14.dp))
-                Column(modifier = Modifier.weight(1f)) {
-                  Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                      text = "New Update Available!",
-                      style = MaterialTheme.typography.titleSmall,
-                      fontWeight = FontWeight.Bold,
-                      color = MaterialTheme.colorScheme.onSurface
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Surface(
-                      shape = RoundedCornerShape(8.dp),
-                      color = MaterialTheme.colorScheme.primary
-                    ) {
-                      Text(
-                        text = "v${availableUpdate.versionName}",
-                        style = MaterialTheme.typography.labelSmall,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onPrimary,
-                        modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp)
+                  Surface(
+                    shape = RoundedCornerShape(14.dp),
+                    color = MaterialTheme.colorScheme.primary.copy(alpha = 0.16f),
+                    modifier = Modifier.size(44.dp)
+                  ) {
+                    Box(contentAlignment = Alignment.Center) {
+                      Icon(
+                        imageVector = FeatherIcons.Download,
+                        contentDescription = "New update available",
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(22.dp)
                       )
                     }
                   }
-                  Spacer(modifier = Modifier.height(3.dp))
-                  Text(
-                    text = "Tap to download and install the latest release",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                  )
-                  if (availableUpdate.releaseNotes.isNotBlank()) {
-                    Spacer(modifier = Modifier.height(6.dp))
-                    Surface(
-                      shape = RoundedCornerShape(10.dp),
-                      color = if (resolvedDark) Color(0xFF082F49).copy(alpha = 0.7f) else Color.White.copy(alpha = 0.7f),
-                      modifier = Modifier.fillMaxWidth()
-                    ) {
-                      Column(modifier = Modifier.padding(8.dp)) {
+                  Spacer(modifier = Modifier.width(12.dp))
+                  Column(modifier = Modifier.weight(1f)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                      Text(
+                        text = "New Update Available!",
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                      )
+                      Spacer(modifier = Modifier.width(6.dp))
+                      Surface(
+                        shape = RoundedCornerShape(8.dp),
+                        color = MaterialTheme.colorScheme.primary
+                      ) {
                         Text(
-                          text = "What's New:",
+                          text = "v${availableUpdate.versionName}",
                           style = MaterialTheme.typography.labelSmall,
                           fontWeight = FontWeight.Bold,
-                          color = if (resolvedDark) Color(0xFF7DD3FC) else Color(0xFF0369A1)
-                        )
-                        Spacer(modifier = Modifier.height(2.dp))
-                        Text(
-                          text = availableUpdate.releaseNotes,
-                          style = MaterialTheme.typography.bodySmall,
-                          color = if (resolvedDark) Color(0xFFE0F2FE) else Color(0xFF0C4A6E)
+                          color = MaterialTheme.colorScheme.onPrimary,
+                          modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
                         )
                       }
                     }
+                    Spacer(modifier = Modifier.height(2.dp))
+                    Text(
+                      text = "Tap to download and install the latest release",
+                      style = MaterialTheme.typography.bodySmall,
+                      color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                  }
+                  Spacer(modifier = Modifier.width(8.dp))
+                  Surface(
+                    shape = RoundedCornerShape(12.dp),
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier
+                      .clip(RoundedCornerShape(12.dp))
+                      .clickable {
+                        onDownloadUpdate(availableUpdate.downloadUrl, availableUpdate.versionName)
+                      }
+                      .testTag("settings_download_update_button")
+                  ) {
+                    Row(
+                      modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                      verticalAlignment = Alignment.CenterVertically
+                    ) {
+                      Icon(
+                        imageVector = FeatherIcons.Download,
+                        contentDescription = "Download",
+                        tint = MaterialTheme.colorScheme.onPrimary,
+                        modifier = Modifier.size(16.dp)
+                      )
+                      Spacer(modifier = Modifier.width(6.dp))
+                      Text(
+                        text = "Update",
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onPrimary
+                      )
+                    }
                   }
                 }
-                Surface(
-                  shape = RoundedCornerShape(12.dp),
-                  color = Color(0xFF38BDF8),
-                  modifier = Modifier
-                    .clip(RoundedCornerShape(12.dp))
-                    .clickable {
-                      onDownloadUpdate(availableUpdate.downloadUrl, availableUpdate.versionName)
-                    }
-                    .testTag("settings_download_update_button")
-                ) {
-                  Row(
-                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically
+                if (availableUpdate.releaseNotes.isNotBlank()) {
+                  Surface(
+                    shape = RoundedCornerShape(12.dp),
+                    color = MaterialTheme.colorScheme.surface.copy(alpha = 0.72f),
+                    border = BorderStroke(0.6.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.25f)),
+                    modifier = Modifier.fillMaxWidth()
                   ) {
-                    Icon(
-                      imageVector = FeatherIcons.Download,
-                      contentDescription = "Download",
-                      tint = Color.Black,
-                      modifier = Modifier.size(16.dp)
-                    )
-                    Spacer(modifier = Modifier.width(4.dp))
-                    Text(
-                      text = "Update",
-                      style = MaterialTheme.typography.labelMedium,
-                      fontWeight = FontWeight.Bold,
-                      color = Color.Black
-                    )
+                    Column(modifier = Modifier.padding(12.dp)) {
+                      Text(
+                        text = "What's New",
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.primary
+                      )
+                      Spacer(modifier = Modifier.height(4.dp))
+                      Text(
+                        text = availableUpdate.releaseNotes,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                      )
+                    }
                   }
                 }
               }
