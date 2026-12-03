@@ -171,6 +171,9 @@ fun BrowserScreen(
   val activeTabId by viewModel.activeTabId.collectAsStateWithLifecycle()
   val closedTabs by viewModel.closedTabs.collectAsStateWithLifecycle()
   val settings by viewModel.settings.collectAsStateWithLifecycle()
+  val bookmarks by viewModel.bookmarks.collectAsStateWithLifecycle()
+  val history by viewModel.history.collectAsStateWithLifecycle()
+  val downloads by viewModel.downloads.collectAsStateWithLifecycle()
   var downloadBannerRecord by remember { mutableStateOf<com.example.model.DownloadRecord?>(null) }
   var lastBannerKey by remember { mutableStateOf("") }
   LaunchedEffect(downloads) {
@@ -190,9 +193,6 @@ fun BrowserScreen(
       }
     }
   }
-  val bookmarks by viewModel.bookmarks.collectAsStateWithLifecycle()
-  val history by viewModel.history.collectAsStateWithLifecycle()
-  val downloads by viewModel.downloads.collectAsStateWithLifecycle()
   val sitePermissions by viewModel.sitePermissions.collectAsStateWithLifecycle()
   val activeOverlay by viewModel.activeOverlay.collectAsStateWithLifecycle()
   val findState by viewModel.findState.collectAsStateWithLifecycle()
