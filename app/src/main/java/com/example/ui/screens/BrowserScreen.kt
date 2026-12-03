@@ -171,7 +171,6 @@ fun BrowserScreen(
   val activeTabId by viewModel.activeTabId.collectAsStateWithLifecycle()
   val closedTabs by viewModel.closedTabs.collectAsStateWithLifecycle()
   val settings by viewModel.settings.collectAsStateWithLifecycle()
-  val downloads by viewModel.downloadController.downloads.collectAsStateWithLifecycle()
   var downloadBannerRecord by remember { mutableStateOf<com.example.model.DownloadRecord?>(null) }
   var lastBannerKey by remember { mutableStateOf("") }
   LaunchedEffect(downloads) {
@@ -1137,7 +1136,7 @@ fun BrowserScreen(
           verticalAlignment = Alignment.CenterVertically
         ) {
           Icon(
-            imageVector = if (activeBanner.status == com.example.model.DownloadStatus.COMPLETED) Icons.Filled.Check else FeatherIcons.Download,
+            imageVector = FeatherIcons.Download,
             contentDescription = null,
             tint = MaterialTheme.colorScheme.primary,
             modifier = Modifier.size(20.dp)
@@ -2094,7 +2093,7 @@ private fun BrowserToolbar(
               },
               modifier = Modifier.minimumInteractiveComponentSize().testTag("address_add_homescreen_button")
             ) {
-              Icon(Icons.Filled.Home, contentDescription = "Add to home screen", tint = headerTextMuted, modifier = Modifier.size(18.dp))
+              Icon(Icons.Filled.Add, contentDescription = "Add to home screen", tint = headerTextMuted, modifier = Modifier.size(18.dp))
             }
           }
           IconButton(
