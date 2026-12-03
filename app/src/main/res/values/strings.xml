@@ -100,4 +100,7 @@
     <string name="settings_title">Settings</string>
     <string name="settings_dnt_note">Ask sites not to track you (sites may ignore)</string>
     <string name="settings_clear_data">Clear browsing data</string>
+  <string name="widget_kio_description">Quick search and private browsing from your home screen</string>
+  <string name="widget_kio_search_hint">Search with Kio…</string>
+  <string name="widget_kio_private">Private</string>
 </resources>

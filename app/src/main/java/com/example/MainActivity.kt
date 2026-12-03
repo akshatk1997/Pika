@@ -452,6 +452,16 @@ class MainActivity : ComponentActivity() {
 
   private fun handleIncomingIntent(intent: Intent?) {
     try {
+      when (intent?.getStringExtra(com.example.widget.KioSearchWidgetProvider.EXTRA_WIDGET_ACTION)) {
+        com.example.widget.KioSearchWidgetProvider.ACTION_SEARCH -> {
+          viewModel.openNewTab(isPrivate = false, initialUrl = "")
+          return
+        }
+        com.example.widget.KioSearchWidgetProvider.ACTION_PRIVATE -> {
+          viewModel.openNewTab(isPrivate = true, initialUrl = "")
+          return
+        }
+      }
       when (intent?.action) {
         Intent.ACTION_VIEW -> {
           val target = intent.dataString ?: return
