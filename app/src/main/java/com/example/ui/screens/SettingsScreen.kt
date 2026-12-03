@@ -1091,7 +1091,7 @@ fun SettingsScreen(
                 border = BorderStroke(0.6.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.35f))
               ) {
                 Text(
-                  text = "Powered By Qiplo Productions Pvt. Ltd.",
+                  text = "Powered By Qiplo Sense Pvt. Ltd.",
                   style = MaterialTheme.typography.labelMedium,
                   fontWeight = FontWeight.Medium,
                   color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -1100,7 +1100,7 @@ fun SettingsScreen(
               }
               Spacer(modifier = Modifier.height(6.dp))
               Text(
-                text = "© 2026 Qiplo Productions Pvt. Ltd. All rights reserved.",
+                text = "© 2026 Qiplo Sense Pvt. Ltd. All rights reserved.",
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.78f)
               )
