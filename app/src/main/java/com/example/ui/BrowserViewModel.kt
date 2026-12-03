@@ -1695,49 +1695,34 @@ class BrowserViewModel(application: Application) : AndroidViewModel(application)
       """.trimIndent()
       MediaPlaybackService.ACTION_PREV -> """
         (function() {
-          var media = document.querySelectorAll('video, audio');
-          var moved = false;
-          for (var i = 0; i < media.length; i++) {
-            try {
-              if (!isNaN(media[i].currentTime)) {
-                media[i].currentTime = Math.max(0, media[i].currentTime - 10);
-                moved = true;
-              }
-            } catch(e) {}
+          var player = document.querySelector('#movie_player') || document.querySelector('.html5-video-player');
+          if (player && typeof player.previousVideo === 'function') {
+            try { player.previousVideo(); return; } catch(e) {}
           }
-          if (!moved) {
-            var player = document.querySelector('#movie_player') || document.querySelector('.html5-video-player');
-            if (player && typeof player.seekTo === 'function' && typeof player.getCurrentTime === 'function') {
-              player.seekTo(Math.max(0, player.getCurrentTime() - 10), true);
-            } else {
-              var prevBtn = document.querySelector('.ytp-prev-button, [aria-label*="Previous" i], [title*="Previous" i]');
-              if (prevBtn && !prevBtn.disabled) prevBtn.click();
-            }
+          var prevBtn = document.querySelector('.ytp-prev-button, [aria-label*="Previous" i], [title*="Previous" i], [data-testid*="prev" i], .prev-button, .previous-button');
+          if (prevBtn && !prevBtn.disabled && prevBtn.getAttribute('aria-disabled') !== 'true') {
+            prevBtn.click();
+            return;
+          }
+          if (window.history && window.history.length > 1) {
+            window.history.back();
           }
         })();
       """.trimIndent()
       MediaPlaybackService.ACTION_NEXT -> """
         (function() {
-          var nextBtn = document.querySelector('.ytp-next-button, [aria-label="Next"], [title="Next"]');
+          var player = document.querySelector('#movie_player') || document.querySelector('.html5-video-player');
+          if (player && typeof player.nextVideo === 'function') {
+            try { player.nextVideo(); return; } catch(e) {}
+          }
+          var nextBtn = document.querySelector('.ytp-next-button, [aria-label*="Next" i], [title*="Next" i], [data-testid*="next" i], .next-button');
           if (nextBtn && !nextBtn.disabled && nextBtn.getAttribute('aria-disabled') !== 'true') {
             nextBtn.click();
             return;
           }
-          var media = document.querySelectorAll('video, audio');
-          var moved = false;
-          for (var i = 0; i < media.length; i++) {
-            try {
-              if (!isNaN(media[i].currentTime)) {
-                media[i].currentTime = media[i].currentTime + 10;
-                moved = true;
-              }
-            } catch(e) {}
-          }
-          if (!moved) {
-            var player = document.querySelector('#movie_player') || document.querySelector('.html5-video-player');
-            if (player && typeof player.seekTo === 'function' && typeof player.getCurrentTime === 'function') {
-              player.seekTo(player.getCurrentTime() + 10, true);
-            }
+          var upNext = document.querySelector('ytm-compact-video-renderer a, ytd-compact-video-renderer a#thumbnail, #related a[href*="watch?v="]');
+          if (upNext) {
+            upNext.click();
           }
         })();
       """.trimIndent()
