@@ -72,6 +72,8 @@ import com.example.ui.components.FeatherIcons
 import com.example.ui.components.SiteFavicon
 import com.example.ui.theme.FeatherPrivateAccent
 
+private enum class TabSheetFilter { NORMAL, PRIVATE, RECENT }
+
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun TabsSheet(
@@ -91,7 +93,10 @@ fun TabsSheet(
 
   val haptic = LocalHapticFeedback.current
   val activeIsPrivate = tabs.firstOrNull { it.id == activeTabId }?.isPrivate == true
-  var showPrivate by remember(activeIsPrivate) { mutableStateOf(activeIsPrivate) }
+  var selectedFilter by remember(activeIsPrivate) {
+    mutableStateOf(if (activeIsPrivate) TabSheetFilter.PRIVATE else TabSheetFilter.NORMAL)
+  }
+  val showPrivate = selectedFilter == TabSheetFilter.PRIVATE
   var searchQuery by remember { mutableStateOf("") }
 
   val currentTypeTabs = remember(tabs, showPrivate) { tabs.filter { it.isPrivate == showPrivate } }
@@ -100,6 +105,13 @@ fun TabsSheet(
     currentTypeTabs.filter { tab ->
       if (searchQuery.isBlank()) true
       else tab.title.contains(searchQuery, ignoreCase = true) || tab.url.contains(searchQuery, ignoreCase = true)
+    }
+  }
+
+  val filteredClosedTabs = remember(closedTabs, searchQuery) {
+    closedTabs.filter { closed ->
+      if (searchQuery.isBlank()) true
+      else closed.title.contains(searchQuery, ignoreCase = true) || closed.url.contains(searchQuery, ignoreCase = true)
     }
   }
 
@@ -152,25 +164,37 @@ fun TabsSheet(
           verticalAlignment = Alignment.CenterVertically
         ) {
           FilterChip(
-            selected = !showPrivate,
+            selected = selectedFilter == TabSheetFilter.NORMAL,
             onClick = {
               haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-              showPrivate = false
+              selectedFilter = TabSheetFilter.NORMAL
             },
             label = { Text("${stringResource(R.string.tabs_normal)} (${tabs.count { !it.isPrivate }})") },
             modifier = Modifier.testTag("tabs_filter_normal")
           )
           FilterChip(
-            selected = showPrivate,
+            selected = selectedFilter == TabSheetFilter.PRIVATE,
             onClick = {
               haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-              showPrivate = true
+              selectedFilter = TabSheetFilter.PRIVATE
             },
             leadingIcon = {
               Icon(FeatherIcons.PrivateMask, contentDescription = null, modifier = Modifier.size(16.dp))
             },
             label = { Text("${stringResource(R.string.tabs_private)} (${tabs.count { it.isPrivate }})") },
             modifier = Modifier.testTag("tabs_filter_private")
+          )
+          FilterChip(
+            selected = selectedFilter == TabSheetFilter.RECENT,
+            onClick = {
+              haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+              selectedFilter = TabSheetFilter.RECENT
+            },
+            leadingIcon = {
+              Icon(Icons.Filled.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))
+            },
+            label = { Text("Recent (${closedTabs.size})") },
+            modifier = Modifier.testTag("tabs_filter_recent")
           )
           Spacer(modifier = Modifier.weight(1f))
           if (showPrivate && tabs.any { it.isPrivate }) {
@@ -202,7 +226,96 @@ fun TabsSheet(
 
         Spacer(modifier = Modifier.height(12.dp))
 
-        if (filteredTabs.isEmpty()) {
+        if (selectedFilter == TabSheetFilter.RECENT) {
+          if (filteredClosedTabs.isEmpty()) {
+            Box(
+              modifier = Modifier.fillMaxWidth().weight(1f),
+              contentAlignment = Alignment.Center
+            ) {
+              Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+              ) {
+                Icon(
+                  imageVector = Icons.Filled.Refresh,
+                  contentDescription = null,
+                  tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
+                  modifier = Modifier.size(36.dp)
+                )
+                Text(
+                  text = if (closedTabs.isEmpty()) "No recently closed tabs" else "No matching recent tabs",
+                  style = MaterialTheme.typography.titleMedium,
+                  color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+              }
+            }
+          } else {
+            LazyColumn(
+              modifier = Modifier.weight(1f),
+              verticalArrangement = Arrangement.spacedBy(10.dp),
+              contentPadding = PaddingValues(bottom = 24.dp)
+            ) {
+              items(filteredClosedTabs, key = { "${it.url}_${it.title}" }) { closed ->
+                val closedHost = UrlValidator.extractHost(closed.url)
+                val closedInitial = closedHost.firstOrNull()?.uppercase() ?: "R"
+                Surface(
+                  shape = RoundedCornerShape(18.dp),
+                  color = MaterialTheme.colorScheme.surface,
+                  tonalElevation = 1.dp,
+                  border = BorderStroke(0.8.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.45f)),
+                  modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(18.dp))
+                    .clickable {
+                      haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                      onReopenClosedTab(closed.url)
+                    }
+                ) {
+                  Row(
+                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                  ) {
+                    SiteFavicon(
+                      url = closed.url,
+                      fallbackInitial = closedInitial,
+                      accentColor = MaterialTheme.colorScheme.primary,
+                      size = 38.dp,
+                      cornerRadius = 11.dp
+                    )
+                    Spacer(modifier = Modifier.width(12.dp))
+                    Column(modifier = Modifier.weight(1f)) {
+                      Text(
+                        text = closed.title.ifBlank { closedHost.ifEmpty { closed.url } },
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                      )
+                      Text(
+                        text = closedHost.ifEmpty { closed.url },
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                      )
+                    }
+                    Surface(
+                      shape = RoundedCornerShape(12.dp),
+                      color = MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)
+                    ) {
+                      Icon(
+                        imageVector = Icons.Filled.Refresh,
+                        contentDescription = stringResource(R.string.tabs_restore),
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.padding(8.dp).size(18.dp)
+                      )
+                    }
+                  }
+                }
+              }
+            }
+          }
+        } else if (filteredTabs.isEmpty()) {
           Box(
             modifier = Modifier.fillMaxWidth().weight(1f),
             contentAlignment = Alignment.Center
@@ -315,71 +428,6 @@ fun TabsSheet(
           }
         }
 
-        if (closedTabs.isNotEmpty() && !showPrivate) {
-          Column(
-            modifier = Modifier.fillMaxWidth().padding(top = 6.dp, bottom = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp)
-          ) {
-            Text(
-              text = "RECENT TABS",
-              style = MaterialTheme.typography.labelMedium,
-              fontWeight = FontWeight.SemiBold,
-              color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            closedTabs.take(3).forEach { closed ->
-              val closedHost = UrlValidator.extractHost(closed.url)
-              val closedInitial = closedHost.firstOrNull()?.uppercase() ?: "R"
-              Surface(
-                shape = RoundedCornerShape(14.dp),
-                color = MaterialTheme.colorScheme.surface,
-                border = BorderStroke(0.8.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.5f)),
-                modifier = Modifier
-                  .fillMaxWidth()
-                  .clip(RoundedCornerShape(14.dp))
-                  .clickable {
-                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                    onReopenClosedTab(closed.url)
-                  }
-              ) {
-                Row(
-                  modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
-                  verticalAlignment = Alignment.CenterVertically
-                ) {
-                  SiteFavicon(
-                    url = closed.url,
-                    fallbackInitial = closedInitial,
-                    accentColor = MaterialTheme.colorScheme.primary,
-                    size = 32.dp,
-                    cornerRadius = 9.dp
-                  )
-                  Spacer(modifier = Modifier.width(10.dp))
-                  Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                      text = closed.title,
-                      style = MaterialTheme.typography.bodyMedium,
-                      fontWeight = FontWeight.Medium,
-                      maxLines = 1,
-                      overflow = TextOverflow.Ellipsis
-                    )
-                    Text(
-                      text = closedHost.ifEmpty { closed.url },
-                      style = MaterialTheme.typography.labelSmall,
-                      color = MaterialTheme.colorScheme.onSurfaceVariant,
-                      maxLines = 1,
-                      overflow = TextOverflow.Ellipsis
-                    )
-                  }
-                  Icon(
-                    imageVector = Icons.Filled.Refresh,
-                    contentDescription = stringResource(R.string.tabs_restore),
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(18.dp)
-                  )
-                }
-              }
-            }
-          }
-        }
       }
     }
   }
