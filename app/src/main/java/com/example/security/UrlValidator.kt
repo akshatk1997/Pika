@@ -322,6 +322,30 @@ object UrlValidator {
   }
 
   /**
+   * Returns the main website name from [url] (e.g. "https://m.youtube.com/watch?v=1" -> "Youtube")
+   * for compact homepage bookmark tiles, falling back to [extractWebsiteDisplayName] if needed.
+   */
+  fun extractMainWebsiteName(url: String, fallbackTitle: String? = null): String {
+    val host = extractHost(url)
+      .removePrefix("www.")
+      .removePrefix("m.")
+      .removePrefix("mobile.")
+      .trim()
+    if (host.isEmpty()) return extractWebsiteDisplayName(fallbackTitle, url)
+    val parts = host.split('.').filter { it.isNotBlank() }
+    val core = when {
+      parts.size >= 3 && parts[parts.lastIndex - 1].length <= 3 && parts.last().length <= 3 ->
+        parts[parts.lastIndex - 2]
+      parts.size >= 2 -> parts[parts.lastIndex - 1]
+      else -> parts.firstOrNull().orEmpty()
+    }
+    if (core.isEmpty()) return extractWebsiteDisplayName(fallbackTitle, url)
+    return core.replace('-', ' ').split(' ')
+      .filter { it.isNotBlank() }
+      .joinToString(" ") { word -> word.replaceFirstChar { it.uppercase() } }
+  }
+
+  /**
    * Returns a clean human-friendly website name for Bookmarks (never showing raw https:// URLs or paths).
    */
   fun extractWebsiteDisplayName(title: String?, url: String): String {

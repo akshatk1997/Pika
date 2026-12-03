@@ -454,7 +454,7 @@ fun NewTabHomeView(
               ) {
                 rowItems.forEach { bm ->
                   val host = UrlValidator.extractHost(bm.url)
-                  val siteName = UrlValidator.extractWebsiteDisplayName(bm.title, bm.url)
+                  val siteName = UrlValidator.extractMainWebsiteName(bm.url, bm.title)
                   val initial = siteName.firstOrNull()?.uppercase() ?: host.firstOrNull()?.uppercase() ?: "B"
                   Surface(
                     shape = RoundedCornerShape(16.dp),
