@@ -127,6 +127,8 @@ class MediaPlaybackService : Service() {
   private fun initMediaSession() {
     try {
       mediaSession = MediaSession(this, "KioMediaSession").apply {
+        @Suppress("DEPRECATION")
+        setFlags(MediaSession.FLAG_HANDLES_MEDIA_BUTTONS or MediaSession.FLAG_HANDLES_TRANSPORT_CONTROLS)
         setCallback(object : MediaSession.Callback() {
           override fun onPlay() {
             isPlaying = true
@@ -392,9 +394,10 @@ class MediaPlaybackService : Service() {
   }
 
   private fun fetchArtworkAsync(urlString: String) {
+    val normalizedUrl = if (urlString.startsWith("//")) "https:$urlString" else urlString
     Thread {
       try {
-        val url = URL(urlString)
+        val url = URL(normalizedUrl)
         val conn = (url.openConnection() as HttpURLConnection).apply {
           connectTimeout = 4000
           readTimeout = 4000

@@ -1814,6 +1814,13 @@ class BrowserViewModel(application: Application) : AndroidViewModel(application)
               var og = document.querySelector('meta[property="og:image"]');
               if (og) artUrl = og.getAttribute('content') || '';
             }
+            if (!artUrl && location.hostname.indexOf('youtube.com') !== -1) {
+              var m = location.search.match(/[?&]v=([^&]+)/);
+              if (m && m[1]) artUrl = 'https://i.ytimg.com/vi/' + m[1] + '/hqdefault.jpg';
+            }
+            if (artUrl && artUrl.indexOf('//') === 0) {
+              artUrl = 'https:' + artUrl;
+            }
           } catch(e) {}
           var durMs = 0;
           var posMs = 0;
