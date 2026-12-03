@@ -1446,8 +1446,7 @@ class WebViewPool(
                 'iframe[src*="doubleclick"]',
                 'iframe[src*="googlesyndication"]',
                 'iframe[src*="adservice"]',
-                'iframe[id*="google_ads"]',
-                '.ytp-ad-module'
+                'iframe[id*="google_ads"]'
               ].join(',') + ' { display: none !important; visibility: hidden !important; height: 0 !important; min-height: 0 !important; pointer-events: none !important; }';
               (document.head || document.documentElement).appendChild(zs);
             }
