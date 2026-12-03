@@ -221,15 +221,32 @@ class DownloadController(
 
   fun openDownloadedFile(record: DownloadRecord): Boolean {
     val uri = resolvePlayableUri(record) ?: return false
+    val resolvedMime = if (record.fileName.endsWith(".apk", ignoreCase = true)) {
+      "application/vnd.android.package-archive"
+    } else {
+      sanitizeMimeType(record.mimeType)
+    }
     return try {
       val intent = Intent(Intent.ACTION_VIEW).apply {
-        setDataAndType(uri, sanitizeMimeType(record.mimeType))
+        setDataAndType(uri, resolvedMime)
         addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_GRANT_READ_URI_PERMISSION)
       }
       context.startActivity(intent)
       true
     } catch (_: Throwable) {
-      false
+      try {
+        val fallback = Intent(Intent.ACTION_VIEW).apply {
+          setDataAndType(uri, "*/*")
+          addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        }
+        val chooser = Intent.createChooser(fallback, record.fileName).apply {
+          addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+        context.startActivity(chooser)
+        true
+      } catch (_: Throwable) {
+        false
+      }
     }
   }
 

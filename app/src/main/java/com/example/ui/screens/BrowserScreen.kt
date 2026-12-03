@@ -171,6 +171,26 @@ fun BrowserScreen(
   val activeTabId by viewModel.activeTabId.collectAsStateWithLifecycle()
   val closedTabs by viewModel.closedTabs.collectAsStateWithLifecycle()
   val settings by viewModel.settings.collectAsStateWithLifecycle()
+  val downloads by viewModel.downloadController.downloads.collectAsStateWithLifecycle()
+  var downloadBannerRecord by remember { mutableStateOf<com.example.model.DownloadRecord?>(null) }
+  var lastBannerKey by remember { mutableStateOf("") }
+  LaunchedEffect(downloads) {
+    val latest = downloads.firstOrNull {
+      it.status == com.example.model.DownloadStatus.DOWNLOADING ||
+        it.status == com.example.model.DownloadStatus.COMPLETED
+    }
+    if (latest != null) {
+      val key = "${latest.id}_${latest.status}"
+      if (key != lastBannerKey) {
+        lastBannerKey = key
+        downloadBannerRecord = latest
+        kotlinx.coroutines.delay(4000L)
+        if (downloadBannerRecord?.id == latest.id && downloadBannerRecord?.status == latest.status) {
+          downloadBannerRecord = null
+        }
+      }
+    }
+  }
   val bookmarks by viewModel.bookmarks.collectAsStateWithLifecycle()
   val history by viewModel.history.collectAsStateWithLifecycle()
   val downloads by viewModel.downloads.collectAsStateWithLifecycle()
@@ -315,6 +335,7 @@ fun BrowserScreen(
               onForward = { viewModel.goForward() },
               onReloadOrStop = { viewModel.reloadOrStop() },
               onCopyUrl = { viewModel.copyActiveUrl() },
+              onAddToHomeScreen = { viewModel.pinActiveSiteToHomeScreen() },
               onOpenSiteInfo = { showSiteInfoDialog = true },
               onOpenTabs = { viewModel.setOverlay(ActiveOverlay.TABS) },
               onSwipeTab = { delta -> viewModel.switchAdjacentTab(delta) },
@@ -1097,6 +1118,63 @@ fun BrowserScreen(
       }
     }
 
+    val activeBanner = downloadBannerRecord
+    if (activeBanner != null) {
+      Surface(
+        shape = RoundedCornerShape(16.dp),
+        color = MaterialTheme.colorScheme.surface,
+        tonalElevation = 6.dp,
+        shadowElevation = 6.dp,
+        border = BorderStroke(0.8.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.45f)),
+        modifier = Modifier
+          .align(Alignment.TopCenter)
+          .statusBarsPadding()
+          .padding(horizontal = 16.dp, vertical = 10.dp)
+          .fillMaxWidth()
+      ) {
+        Row(
+          modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+          verticalAlignment = Alignment.CenterVertically
+        ) {
+          Icon(
+            imageVector = if (activeBanner.status == com.example.model.DownloadStatus.COMPLETED) Icons.Filled.Check else FeatherIcons.Download,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.size(20.dp)
+          )
+          Spacer(modifier = Modifier.width(10.dp))
+          Column(modifier = Modifier.weight(1f)) {
+            Text(
+              text = if (activeBanner.status == com.example.model.DownloadStatus.COMPLETED) "Downloaded" else "Downloading…",
+              style = MaterialTheme.typography.labelMedium,
+              fontWeight = FontWeight.SemiBold,
+              color = MaterialTheme.colorScheme.primary
+            )
+            Text(
+              text = activeBanner.fileName,
+              style = MaterialTheme.typography.bodySmall,
+              maxLines = 1,
+              overflow = TextOverflow.Ellipsis
+            )
+          }
+          if (activeBanner.status == com.example.model.DownloadStatus.COMPLETED) {
+            TextButton(onClick = {
+              viewModel.downloadController.openDownloadedFile(activeBanner)
+              downloadBannerRecord = null
+            }) {
+              Text("Open")
+            }
+          }
+          IconButton(
+            onClick = { downloadBannerRecord = null },
+            modifier = Modifier.minimumInteractiveComponentSize()
+          ) {
+            Icon(Icons.Filled.Close, contentDescription = "Dismiss", modifier = Modifier.size(18.dp))
+          }
+        }
+      }
+    }
+
     SnackbarHost(
       hostState = snackbarHostState,
       modifier = Modifier
@@ -1835,6 +1913,7 @@ private fun BrowserToolbar(
   onForward: () -> Unit,
   onReloadOrStop: () -> Unit,
   onCopyUrl: () -> Unit,
+  onAddToHomeScreen: () -> Unit = {},
   onOpenSiteInfo: () -> Unit,
   onOpenTabs: () -> Unit,
   onSwipeTab: (Int) -> Unit,
@@ -2007,6 +2086,17 @@ private fun BrowserToolbar(
             Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.cd_clear_input), tint = headerTextMuted, modifier = Modifier.size(18.dp))
           }
         } else if (activeTab.url.isNotBlank()) {
+          if (!isPrivate && activeTab.url != "about:blank") {
+            IconButton(
+              onClick = {
+                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                onAddToHomeScreen()
+              },
+              modifier = Modifier.minimumInteractiveComponentSize().testTag("address_add_homescreen_button")
+            ) {
+              Icon(Icons.Filled.Home, contentDescription = "Add to home screen", tint = headerTextMuted, modifier = Modifier.size(18.dp))
+            }
+          }
           IconButton(
             onClick = {
               haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)

@@ -1896,6 +1896,35 @@ class BrowserViewModel(application: Application) : AndroidViewModel(application)
     shareUrl(activeTab().url)
   }
 
+  fun pinActiveSiteToHomeScreen() {
+    val tab = activeTab()
+    if (tab.isPrivate) {
+      showToast("Unavailable in Private Mode")
+      return
+    }
+    if (!UrlValidator.isSafeWebUrl(tab.url) || tab.url == "about:blank") return
+    try {
+      if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
+        val sm = appContext.getSystemService(android.content.pm.ShortcutManager::class.java)
+        if (sm != null && sm.isRequestPinShortcutSupported) {
+          val label = UrlValidator.extractMainWebsiteName(tab.url, tab.title)
+          val launchIntent = Intent(Intent.ACTION_VIEW, android.net.Uri.parse(tab.url), appContext, com.example.MainActivity::class.java)
+          val shortcut = android.content.pm.ShortcutInfo.Builder(appContext, "kio_pin_${tab.url.hashCode()}")
+            .setShortLabel(label)
+            .setLongLabel(tab.title.ifBlank { label })
+            .setIcon(android.graphics.drawable.Icon.createWithResource(appContext, com.example.R.mipmap.ic_launcher))
+            .setIntent(launchIntent)
+            .build()
+          sm.requestPinShortcut(shortcut, null)
+          return
+        }
+      }
+      showToast("Home screen shortcuts not supported on this launcher")
+    } catch (_: Throwable) {
+      showToast("Unable to add shortcut")
+    }
+  }
+
   fun dismissLinkContext() {
     _linkContextTarget.value = null
   }
