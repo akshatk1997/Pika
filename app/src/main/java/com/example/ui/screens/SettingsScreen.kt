@@ -692,6 +692,21 @@ fun SettingsScreen(
             )
             HorizontalDivider(modifier = Modifier.padding(vertical = 6.dp), color = MaterialTheme.colorScheme.outline.copy(alpha = 0.4f))
             SettingSwitchRow(
+              title = "Zero-tolerance ad block",
+              subtitle = "Aggressively hide all ad containers, sponsored slots, and popup scripts",
+              checked = settings.zeroToleranceAdBlock,
+              tag = "setting_zero_tolerance_ad_block",
+              onCheckedChange = { v ->
+                onUpdateSettings {
+                  it.copy(
+                    zeroToleranceAdBlock = v,
+                    trackerBlockingEnabled = if (v) true else it.trackerBlockingEnabled
+                  )
+                }
+              }
+            )
+            HorizontalDivider(modifier = Modifier.padding(vertical = 6.dp), color = MaterialTheme.colorScheme.outline.copy(alpha = 0.4f))
+            SettingSwitchRow(
               title = "Save history",
               subtitle = "Keep visited pages on device",
               checked = settings.historyEnabled,

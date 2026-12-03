@@ -202,6 +202,11 @@ class DownloadController(
     }
   }
 
+  fun deleteDownload(id: String) {
+    activeJobs.remove(id)?.cancel()
+    _downloads.update { list -> list.filterNot { it.id == id } }
+  }
+
   fun clearPrivateDownloads() {
     val privateIds = _downloads.value.filter { it.isPrivate }.map { it.id }
     privateIds.forEach { activeJobs.remove(it)?.cancel() }

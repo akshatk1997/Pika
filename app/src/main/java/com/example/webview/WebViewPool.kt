@@ -814,7 +814,7 @@ class WebViewPool(
       applySettings(wv, isPriv, uaMode, settingsState)
       applyDesktopModeEngine(wv, uaMode == UserAgentMode.DESKTOP)
       applyThemeMode(wv, isDark, settingsState.nightWebMode)
-      applyAdBlocker(wv, settingsState.trackerBlockingEnabled)
+      applyAdBlocker(wv, settingsState.trackerBlockingEnabled || settingsState.zeroToleranceAdBlock, settingsState.zeroToleranceAdBlock)
       applyBackgroundPlay(wv, settingsState.backgroundPlayEnabled)
       applyDataSaver(wv, settingsState.dataSaverEnabled)
       applyVideoCompatibilityEngine(wv)
@@ -1361,7 +1361,7 @@ class WebViewPool(
     }
   }
 
-  private fun applyAdBlocker(webView: WebView, enabled: Boolean) {
+  private fun applyAdBlocker(webView: WebView, enabled: Boolean, zeroTolerance: Boolean = false) {
     if (!settingsProvider().javascriptEnabled || destroyedViews.contains(webView)) return
     val js = if (enabled) {
       """

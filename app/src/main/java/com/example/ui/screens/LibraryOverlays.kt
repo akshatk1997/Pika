@@ -395,6 +395,7 @@ fun DownloadsScreen(
   onPause: (String) -> Unit = {},
   onResume: (DownloadRecord) -> Unit = {},
   onCancel: (String) -> Unit,
+  onDelete: (String) -> Unit = {},
   onRetry: (DownloadRecord) -> Unit,
   onOpen: (DownloadRecord) -> Unit,
   onReveal: (DownloadRecord) -> Unit,
@@ -501,10 +502,10 @@ fun DownloadsScreen(
                         Text("Start")
                       }
                       IconButton(
-                        onClick = { onCancel(dl.id) },
+                        onClick = { onDelete(dl.id) },
                         modifier = Modifier.minimumInteractiveComponentSize()
                       ) {
-                        Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.download_cancel))
+                        Icon(Icons.Filled.Delete, contentDescription = "Delete download")
                       }
                     } else if (dl.status == DownloadStatus.FAILED || dl.status == DownloadStatus.CANCELLED) {
                       IconButton(
@@ -513,9 +514,22 @@ fun DownloadsScreen(
                       ) {
                         Icon(Icons.Filled.Refresh, contentDescription = "Retry download")
                       }
+                      IconButton(
+                        onClick = { onDelete(dl.id) },
+                        modifier = Modifier.minimumInteractiveComponentSize()
+                      ) {
+                        Icon(Icons.Filled.Delete, contentDescription = "Delete download")
+                      }
+                    } else if (dl.status == DownloadStatus.COMPLETED) {
+                      IconButton(
+                        onClick = { onDelete(dl.id) },
+                        modifier = Modifier.minimumInteractiveComponentSize()
+                      ) {
+                        Icon(Icons.Filled.Delete, contentDescription = "Delete download")
+                      }
                     }
                   }
-                  if (dl.status == DownloadStatus.DOWNLOADING) {
+                  if (dl.status == DownloadStatus.DOWNLOADING || dl.status == DownloadStatus.PAUSED) {
                     Spacer(modifier = Modifier.height(8.dp))
                     if (dl.totalBytes > 0) {
                       LinearProgressIndicator(

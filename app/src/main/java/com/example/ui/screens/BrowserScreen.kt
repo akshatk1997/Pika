@@ -1021,6 +1021,7 @@ fun BrowserScreen(
               onPause = { viewModel.downloadController.pauseDownload(it) },
               onResume = { viewModel.downloadController.resumeDownload(it) },
               onCancel = { viewModel.downloadController.cancelDownload(it) },
+              onDelete = { viewModel.downloadController.deleteDownload(it) },
               onRetry = { viewModel.downloadController.retryDownload(it) },
               onOpen = {
                 if (!viewModel.downloadController.openDownloadedFile(it)) {

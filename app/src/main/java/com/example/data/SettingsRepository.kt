@@ -107,6 +107,7 @@ class SettingsRepository(context: Context) {
         httpsOnlyEnabled = obj.optBoolean("httpsOnlyEnabled", true),
         blockThirdPartyCookies = obj.optBoolean("blockThirdPartyCookies", true),
         trackerBlockingEnabled = obj.optBoolean("trackerBlockingEnabled", true),
+        zeroToleranceAdBlock = obj.optBoolean("zeroToleranceAdBlock", false),
         historyEnabled = obj.optBoolean("historyEnabled", true),
         doNotTrackEnabled = obj.optBoolean("doNotTrackEnabled", true),
         javascriptEnabled = obj.optBoolean("javascriptEnabled", true),
@@ -143,6 +144,7 @@ class SettingsRepository(context: Context) {
       put("httpsOnlyEnabled", state.httpsOnlyEnabled)
       put("blockThirdPartyCookies", state.blockThirdPartyCookies)
       put("trackerBlockingEnabled", state.trackerBlockingEnabled)
+      put("zeroToleranceAdBlock", state.zeroToleranceAdBlock)
       put("historyEnabled", state.historyEnabled)
       put("doNotTrackEnabled", state.doNotTrackEnabled)
       put("javascriptEnabled", state.javascriptEnabled)
