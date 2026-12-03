@@ -171,7 +171,7 @@ fun TabsSheet(
               haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
               selectedFilter = TabSheetFilter.NORMAL
             },
-            label = { Text("${stringResource(R.string.tabs_normal)} (${tabs.count { !it.isPrivate }})") },
+            label = { Text("${stringResource(R.string.tabs_normal)} (${tabs.count { !it.isPrivate }})", maxLines = 1, softWrap = false) },
             modifier = Modifier.testTag("tabs_filter_normal")
           )
           FilterChip(
@@ -183,7 +183,7 @@ fun TabsSheet(
             leadingIcon = {
               Icon(FeatherIcons.PrivateMask, contentDescription = null, modifier = Modifier.size(16.dp))
             },
-            label = { Text("${stringResource(R.string.tabs_private)} (${tabs.count { it.isPrivate }})") },
+            label = { Text("${stringResource(R.string.tabs_private)} (${tabs.count { it.isPrivate }})", maxLines = 1, softWrap = false) },
             modifier = Modifier.testTag("tabs_filter_private")
           )
           FilterChip(
@@ -195,7 +195,7 @@ fun TabsSheet(
             leadingIcon = {
               Icon(Icons.Filled.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))
             },
-            label = { Text("Recent (${closedTabs.size})") },
+            label = { Text("Recent (${closedTabs.size})", maxLines = 1, softWrap = false) },
             modifier = Modifier.testTag("tabs_filter_recent")
           )
           Spacer(modifier = Modifier.weight(1f))
