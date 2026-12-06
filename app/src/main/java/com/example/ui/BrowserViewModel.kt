@@ -1801,13 +1801,13 @@ class BrowserViewModel(application: Application) : AndroidViewModel(application)
           var ytPlaying = false;
           if (player && typeof player.getPlayerState === 'function') {
             var state = player.getPlayerState();
-            ytPlaying = (state === 1 || state === 3);
+            ytPlaying = (state === 1);
           }
           var media = document.querySelectorAll('video, audio');
           var playing = ytPlaying;
           for (var i = 0; i < media.length; i++) {
             var m = media[i];
-            if (!m.paused && !m.ended && m.readyState > 1) {
+            if (!m.paused && !m.ended && m.readyState > 1 && !m.muted && m.volume > 0) {
               playing = true;
               break;
             }
