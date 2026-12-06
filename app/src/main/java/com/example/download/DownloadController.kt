@@ -296,7 +296,10 @@ class DownloadController(
       builder
         .setSmallIcon(com.example.R.drawable.ic_notification)
         .setContentTitle("Downloading $fileName")
-        .setContentText(if (total > 0L) "$pct% • ${formatBytes(downloaded)} / ${formatBytes(total)}" else formatBytes(downloaded))
+        .setContentText(
+          if (total > 0L) "$pct% • ${android.text.format.Formatter.formatShortFileSize(context, downloaded)} / ${android.text.format.Formatter.formatShortFileSize(context, total)}"
+          else android.text.format.Formatter.formatShortFileSize(context, downloaded)
+        )
         .setProgress(100, pct, total <= 0L)
         .setOngoing(true)
         .setOnlyAlertOnce(true)
@@ -327,7 +330,7 @@ class DownloadController(
       builder
         .setSmallIcon(com.example.R.drawable.ic_notification)
         .setContentTitle("Download complete")
-        .setContentText("${record.fileName} (${formatBytes(record.downloadedBytes)})")
+        .setContentText("${record.fileName} (${android.text.format.Formatter.formatShortFileSize(context, record.downloadedBytes)})")
         .setContentIntent(pi)
         .setOngoing(false)
         .setAutoCancel(true)
