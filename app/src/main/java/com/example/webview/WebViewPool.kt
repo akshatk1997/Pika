@@ -713,6 +713,9 @@ class WebViewPool(
     if (destroyedViews.contains(webView)) return
     try {
       webView.setBackgroundColor(if (isDark) android.graphics.Color.BLACK else android.graphics.Color.WHITE)
+      if (androidx.webkit.WebViewFeature.isFeatureSupported(androidx.webkit.WebViewFeature.ALGORITHMIC_DARKENING)) {
+        androidx.webkit.WebSettingsCompat.setAlgorithmicDarkeningAllowed(webView.settings, isDark && nightWebMode)
+      }
     } catch (_: Throwable) {
     }
     if (!settingsProvider().javascriptEnabled) return
