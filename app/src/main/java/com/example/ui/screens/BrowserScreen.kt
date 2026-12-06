@@ -1195,23 +1195,32 @@ fun BrowserScreen(
             modifier = Modifier.widthIn(max = 420.dp).fillMaxWidth()
           ) {
             Column(
-              modifier = Modifier.padding(24.dp),
+              modifier = Modifier.padding(28.dp),
               horizontalAlignment = Alignment.CenterHorizontally,
-              verticalArrangement = Arrangement.spacedBy(12.dp)
+              verticalArrangement = Arrangement.spacedBy(14.dp)
             ) {
-              Icon(
-                imageVector = Icons.Filled.Lock,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(40.dp)
-              )
+              Surface(
+                shape = androidx.compose.foundation.shape.CircleShape,
+                color = MaterialTheme.colorScheme.primary.copy(alpha = 0.14f),
+                border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.45f)),
+                modifier = Modifier.size(68.dp)
+              ) {
+                Box(contentAlignment = Alignment.Center) {
+                  Icon(
+                    imageVector = Icons.Filled.Lock,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(32.dp)
+                  )
+                }
+              }
               Text(
                 text = "Kio Browser Locked",
-                style = MaterialTheme.typography.titleLarge,
+                style = MaterialTheme.typography.headlineSmall,
                 fontWeight = FontWeight.Bold
               )
               Text(
-                text = "Enter your Privacy Lock password to continue.",
+                text = "Protected by Kio Privacy Lock. Enter your password to continue.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
               )
@@ -1220,7 +1229,9 @@ fun BrowserScreen(
                 onValueChange = { unlockInput = it; unlockError = false },
                 label = { Text("Password / PIN") },
                 singleLine = true,
+                visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation(),
                 isError = unlockError,
+                shape = RoundedCornerShape(14.dp),
                 modifier = Modifier.fillMaxWidth()
               )
               if (unlockError) {
@@ -1236,9 +1247,10 @@ fun BrowserScreen(
                     unlockError = true
                   }
                 },
-                modifier = Modifier.fillMaxWidth()
+                shape = RoundedCornerShape(14.dp),
+                modifier = Modifier.fillMaxWidth().height(48.dp)
               ) {
-                Text("Unlock")
+                Text("Unlock Browser", fontWeight = FontWeight.SemiBold)
               }
               TextButton(onClick = { showResetConfirm = true }) {
                 Text(
