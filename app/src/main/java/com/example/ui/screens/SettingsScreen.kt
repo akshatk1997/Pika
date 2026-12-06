@@ -170,6 +170,124 @@ fun SettingsScreen(
     ThemeMode.LIGHT -> false
   }
 
+  var showSetPrivacyLockDialog by remember { mutableStateOf(false) }
+  var showDisablePrivacyLockDialog by remember { mutableStateOf(false) }
+  var lockPinInput by remember { mutableStateOf("") }
+  var lockPinConfirm by remember { mutableStateOf("") }
+  var lockPinError by remember { mutableStateOf<String?>(null) }
+
+  if (showSetPrivacyLockDialog) {
+    AlertDialog(
+      onDismissRequest = {
+        showSetPrivacyLockDialog = false
+        lockPinInput = ""
+        lockPinConfirm = ""
+        lockPinError = null
+      },
+      title = { Text("Enable Privacy Lock") },
+      text = {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+          Text(
+            text = "Terms & Conditions: You are enabling Browser Privacy Lock at your own risk. If you forget your password, it cannot be recovered — you will have to delete all browser data to use Kio again.",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.error
+          )
+          OutlinedTextField(
+            value = lockPinInput,
+            onValueChange = { lockPinInput = it; lockPinError = null },
+            label = { Text("Password / PIN (min 4 chars)") },
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth()
+          )
+          OutlinedTextField(
+            value = lockPinConfirm,
+            onValueChange = { lockPinConfirm = it; lockPinError = null },
+            label = { Text("Confirm Password / PIN") },
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth()
+          )
+          if (lockPinError != null) {
+            Text(lockPinError!!, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.labelSmall)
+          }
+        }
+      },
+      confirmButton = {
+        TextButton(onClick = {
+          when {
+            lockPinInput.length < 4 -> lockPinError = "Enter at least 4 characters"
+            lockPinInput != lockPinConfirm -> lockPinError = "Passwords do not match"
+            else -> {
+              val hash = java.security.MessageDigest.getInstance("SHA-256")
+                .digest(lockPinInput.toByteArray(Charsets.UTF_8))
+                .joinToString("") { "%02x".format(it) }
+              onUpdateSettings { it.copy(privacyLockEnabled = true, privacyLockPinHash = hash) }
+              showSetPrivacyLockDialog = false
+              lockPinInput = ""
+              lockPinConfirm = ""
+              lockPinError = null
+            }
+          }
+        }) { Text("Lock Browser") }
+      },
+      dismissButton = {
+        TextButton(onClick = {
+          showSetPrivacyLockDialog = false
+          lockPinInput = ""
+          lockPinConfirm = ""
+          lockPinError = null
+        }) { Text("Cancel") }
+      }
+    )
+  }
+
+  if (showDisablePrivacyLockDialog) {
+    AlertDialog(
+      onDismissRequest = {
+        showDisablePrivacyLockDialog = false
+        lockPinInput = ""
+        lockPinError = null
+      },
+      title = { Text("Disable Privacy Lock") },
+      text = {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+          Text("Enter your current password to disable Privacy Lock.", style = MaterialTheme.typography.bodySmall)
+          OutlinedTextField(
+            value = lockPinInput,
+            onValueChange = { lockPinInput = it; lockPinError = null },
+            label = { Text("Current Password / PIN") },
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth()
+          )
+          if (lockPinError != null) {
+            Text(lockPinError!!, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.labelSmall)
+          }
+        }
+      },
+      confirmButton = {
+        TextButton(onClick = {
+          val hash = java.security.MessageDigest.getInstance("SHA-256")
+            .digest(lockPinInput.toByteArray(Charsets.UTF_8))
+            .joinToString("") { "%02x".format(it) }
+          if (hash == settings.privacyLockPinHash) {
+            onUpdateSettings { it.copy(privacyLockEnabled = false, privacyLockPinHash = "") }
+            showDisablePrivacyLockDialog = false
+            lockPinInput = ""
+            lockPinError = null
+          } else {
+            lockPinError = "Incorrect password"
+          }
+        }) { Text("Disable") }
+      },
+      dismissButton = {
+        TextButton(onClick = {
+          showDisablePrivacyLockDialog = false
+          lockPinInput = ""
+          lockPinError = null
+        }) { Text("Cancel") }
+      }
+    )
+  }
+
   Scaffold(
     contentWindowInsets = WindowInsets.safeDrawing,
     topBar = {
@@ -710,6 +828,20 @@ fun SettingsScreen(
                     zeroToleranceAdBlock = v,
                     trackerBlockingEnabled = if (v) true else it.trackerBlockingEnabled
                   )
+                }
+              }
+            )
+            HorizontalDivider(modifier = Modifier.padding(vertical = 6.dp), color = MaterialTheme.colorScheme.outline.copy(alpha = 0.4f))
+            SettingSwitchRow(
+              title = "Privacy Lock",
+              subtitle = "Require a password to open Kio (forgotten passwords require full data reset)",
+              checked = settings.privacyLockEnabled,
+              tag = "setting_privacy_lock",
+              onCheckedChange = { v ->
+                if (v) {
+                  showSetPrivacyLockDialog = true
+                } else {
+                  showDisablePrivacyLockDialog = true
                 }
               }
             )

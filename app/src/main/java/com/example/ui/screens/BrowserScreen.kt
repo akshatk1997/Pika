@@ -171,6 +171,7 @@ fun BrowserScreen(
   val activeTabId by viewModel.activeTabId.collectAsStateWithLifecycle()
   val closedTabs by viewModel.closedTabs.collectAsStateWithLifecycle()
   val settings by viewModel.settings.collectAsStateWithLifecycle()
+  val isAppLocked by viewModel.isAppLocked.collectAsStateWithLifecycle()
   val bookmarks by viewModel.bookmarks.collectAsStateWithLifecycle()
   val history by viewModel.history.collectAsStateWithLifecycle()
   val downloads by viewModel.downloads.collectAsStateWithLifecycle()
@@ -1171,6 +1172,102 @@ fun BrowserScreen(
             Icon(Icons.Filled.Close, contentDescription = "Dismiss", modifier = Modifier.size(18.dp))
           }
         }
+      }
+    }
+
+    if (isAppLocked) {
+      var unlockInput by remember { mutableStateOf("") }
+      var unlockError by remember { mutableStateOf(false) }
+      var showResetConfirm by remember { mutableStateOf(false) }
+
+      Surface(
+        modifier = Modifier.fillMaxSize(),
+        color = MaterialTheme.colorScheme.background
+      ) {
+        Box(
+          modifier = Modifier.fillMaxSize().padding(24.dp),
+          contentAlignment = Alignment.Center
+        ) {
+          Card(
+            shape = RoundedCornerShape(22.dp),
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.4f)),
+            modifier = Modifier.widthIn(max = 420.dp).fillMaxWidth()
+          ) {
+            Column(
+              modifier = Modifier.padding(24.dp),
+              horizontalAlignment = Alignment.CenterHorizontally,
+              verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+              Icon(
+                imageVector = Icons.Filled.Lock,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(40.dp)
+              )
+              Text(
+                text = "Kio Browser Locked",
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.Bold
+              )
+              Text(
+                text = "Enter your Privacy Lock password to continue.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+              )
+              OutlinedTextField(
+                value = unlockInput,
+                onValueChange = { unlockInput = it; unlockError = false },
+                label = { Text("Password / PIN") },
+                singleLine = true,
+                isError = unlockError,
+                modifier = Modifier.fillMaxWidth()
+              )
+              if (unlockError) {
+                Text(
+                  text = "Incorrect password",
+                  color = MaterialTheme.colorScheme.error,
+                  style = MaterialTheme.typography.labelSmall
+                )
+              }
+              Button(
+                onClick = {
+                  if (!viewModel.unlockBrowser(unlockInput)) {
+                    unlockError = true
+                  }
+                },
+                modifier = Modifier.fillMaxWidth()
+              ) {
+                Text("Unlock")
+              }
+              TextButton(onClick = { showResetConfirm = true }) {
+                Text(
+                  text = "Forgot Password? Reset All Browser Data",
+                  color = MaterialTheme.colorScheme.error,
+                  style = MaterialTheme.typography.labelMedium
+                )
+              }
+            }
+          }
+        }
+      }
+
+      if (showResetConfirm) {
+        AlertDialog(
+          onDismissRequest = { showResetConfirm = false },
+          title = { Text("Reset Browser Data?") },
+          text = {
+            Text("Forgotten passwords cannot be recovered. Resetting will permanently delete all history, cookies, cache, downloads, and site permissions.")
+          },
+          confirmButton = {
+            TextButton(onClick = {
+              showResetConfirm = false
+              viewModel.resetBrowserFromLock()
+            }) { Text("Delete & Reset", color = MaterialTheme.colorScheme.error) }
+          },
+          dismissButton = {
+            TextButton(onClick = { showResetConfirm = false }) { Text("Cancel") }
+          }
+        )
       }
     }
 

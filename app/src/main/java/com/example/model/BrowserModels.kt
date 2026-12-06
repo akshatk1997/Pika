@@ -201,6 +201,8 @@ data class SettingsState(
   val trackerBlockingEnabled: Boolean = true,
   val zeroToleranceAdBlock: Boolean = false,
   val studioAudioEnabled: Boolean = false,
+  val privacyLockEnabled: Boolean = false,
+  val privacyLockPinHash: String = "",
   val historyEnabled: Boolean = true,
   val doNotTrackEnabled: Boolean = true,
   val javascriptEnabled: Boolean = true,

@@ -109,6 +109,8 @@ class SettingsRepository(context: Context) {
         trackerBlockingEnabled = obj.optBoolean("trackerBlockingEnabled", true),
         zeroToleranceAdBlock = obj.optBoolean("zeroToleranceAdBlock", false),
         studioAudioEnabled = obj.optBoolean("studioAudioEnabled", false),
+        privacyLockEnabled = obj.optBoolean("privacyLockEnabled", false),
+        privacyLockPinHash = obj.optString("privacyLockPinHash", ""),
         historyEnabled = obj.optBoolean("historyEnabled", true),
         doNotTrackEnabled = obj.optBoolean("doNotTrackEnabled", true),
         javascriptEnabled = obj.optBoolean("javascriptEnabled", true),
@@ -147,6 +149,8 @@ class SettingsRepository(context: Context) {
       put("trackerBlockingEnabled", state.trackerBlockingEnabled)
       put("zeroToleranceAdBlock", state.zeroToleranceAdBlock)
       put("studioAudioEnabled", state.studioAudioEnabled)
+      put("privacyLockEnabled", state.privacyLockEnabled)
+      put("privacyLockPinHash", state.privacyLockPinHash)
       put("historyEnabled", state.historyEnabled)
       put("doNotTrackEnabled", state.doNotTrackEnabled)
       put("javascriptEnabled", state.javascriptEnabled)

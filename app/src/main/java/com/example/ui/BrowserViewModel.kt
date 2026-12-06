@@ -133,6 +133,39 @@ class BrowserViewModel(application: Application) : AndroidViewModel(application)
 
   val availableUpdate = MutableStateFlow<AppUpdateInfo?>(null)
 
+  private val _isAppLocked = MutableStateFlow(
+    _settings.value.privacyLockEnabled && _settings.value.privacyLockPinHash.isNotBlank()
+  )
+  val isAppLocked: StateFlow<Boolean> = _isAppLocked.asStateFlow()
+
+  fun hashPrivacyPin(pin: String): String {
+    val digest = java.security.MessageDigest.getInstance("SHA-256").digest(pin.toByteArray(Charsets.UTF_8))
+    return digest.joinToString("") { "%02x".format(it) }
+  }
+
+  fun unlockBrowser(pin: String): Boolean {
+    val expected = _settings.value.privacyLockPinHash
+    if (expected.isBlank() || hashPrivacyPin(pin) == expected) {
+      _isAppLocked.value = false
+      return true
+    }
+    return false
+  }
+
+  fun resetBrowserFromLock() {
+    clearSelectedBrowsingData(
+      ClearDataOptions(
+        clearHistory = true,
+        clearCookiesAndStorage = true,
+        clearCache = true,
+        clearDownloads = true,
+        clearSitePermissions = true
+      )
+    )
+    updateSettings { it.copy(privacyLockEnabled = false, privacyLockPinHash = "") }
+    _isAppLocked.value = false
+  }
+
   fun checkForUpdates(silent: Boolean = true, onComplete: ((AppUpdateInfo?) -> Unit)? = null) {
     viewModelScope.launch {
       val info = UpdateChecker.checkUpdate(com.example.BuildConfig.VERSION_NAME)
