@@ -455,14 +455,8 @@ fun SettingsScreen(
 
           SettingsFolderGroupHeader("Browser Settings", Modifier.widthIn(max = 720.dp))
 
-          // Category-wise Folders Card
-          Card(
-            shape = RoundedCornerShape(18.dp),
-            border = BorderStroke(0.8.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.5f)),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-            modifier = Modifier.widthIn(max = 720.dp).fillMaxWidth()
-          ) {
-            Column(modifier = Modifier.fillMaxWidth()) {
+          // Category-wise Capsule List
+          Column(modifier = Modifier.widthIn(max = 720.dp).fillMaxWidth()) {
               val homeSummary = if (settings.homepageUrl.isBlank()) "Start page" else UrlValidator.extractHost(settings.homepageUrl).ifEmpty { "Custom" }
               SettingsFolderRow(
                 icon = Icons.Filled.Search,
@@ -527,19 +521,12 @@ fun SettingsScreen(
                 tag = "settings_folder_storage",
                 onClick = { activeFolder = SettingsFolder.STORAGE }
               )
-            }
           }
 
           SettingsFolderGroupHeader("Support & Info", Modifier.widthIn(max = 720.dp))
 
-          // Help & Feedback + About Kio Folders Card
-          Card(
-            shape = RoundedCornerShape(18.dp),
-            border = BorderStroke(0.8.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.5f)),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-            modifier = Modifier.widthIn(max = 720.dp).fillMaxWidth()
-          ) {
-            Column(modifier = Modifier.fillMaxWidth()) {
+          // Help & Feedback + About Kio Capsule List
+          Column(modifier = Modifier.widthIn(max = 720.dp).fillMaxWidth()) {
               SettingsFolderRow(
                 icon = FeatherIcons.Help,
                 iconTint = MaterialTheme.colorScheme.primary,
@@ -557,7 +544,6 @@ fun SettingsScreen(
                 tag = "settings_folder_about",
                 onClick = { activeFolder = SettingsFolder.ABOUT }
               )
-            }
           }
           Spacer(modifier = Modifier.height(16.dp))
         }
