@@ -45,6 +45,8 @@ class DownloadController(
   val pendingConsent: StateFlow<PendingDownloadConsent?> = _pendingConsent.asStateFlow()
 
   private val activeJobs = ConcurrentHashMap<String, Job>()
+  private val activeConnections = ConcurrentHashMap<String, HttpURLConnection>()
+  private val pausedIds = ConcurrentHashMap.newKeySet<String>()
 
   fun requestDownloadConsent(
     url: String,
@@ -172,6 +174,10 @@ class DownloadController(
   }
 
   fun pauseDownload(id: String) {
+    pausedIds.add(id)
+    activeConnections.remove(id)?.let { conn ->
+      try { conn.disconnect() } catch (_: Throwable) {}
+    }
     activeJobs.remove(id)?.cancel()
     _downloads.update { list ->
       list.map {
@@ -184,14 +190,16 @@ class DownloadController(
 
   fun resumeDownload(record: DownloadRecord) {
     if (!UrlValidator.isSafeWebUrl(record.url)) return
+    pausedIds.remove(record.id)
+    val latest = _downloads.value.firstOrNull { it.id == record.id } ?: record
     if (_wifiOnlyDownloads.value && !isWifiConnected()) {
       _downloads.update { list ->
-        list.map { if (it.id == record.id) it.copy(status = DownloadStatus.PAUSED, errorMessage = "Waiting for Wi-Fi") else it }
+        list.map { if (it.id == latest.id) it.copy(status = DownloadStatus.PAUSED, errorMessage = "Waiting for Wi-Fi") else it }
       }
       return
     }
-    val resumed = record.copy(status = DownloadStatus.DOWNLOADING, errorMessage = null)
-    _downloads.update { list -> list.map { if (it.id == record.id) resumed else it } }
+    val resumed = latest.copy(status = DownloadStatus.DOWNLOADING, errorMessage = null)
+    _downloads.update { list -> list.map { if (it.id == latest.id) resumed else it } }
     launchDownload(resumed)
   }
 
@@ -403,6 +411,7 @@ class DownloadController(
       }
 
       val activeConn = connection ?: return
+      activeConnections[record.id] = activeConn
       val isPartial = activeConn.responseCode == HttpURLConnection.HTTP_PARTIAL && existingFile != null && existingBytes > 0L
       val cleanMime = sanitizeMimeType(activeConn.contentType ?: record.mimeType)
       val contentLen = activeConn.contentLengthLong
@@ -428,8 +437,8 @@ class DownloadController(
           var lastNotify = 0L
           postDownloadProgressNotification(record.id, record.fileName, 0L, total)
           while (true) {
-            if (activeJobs[record.id]?.isCancelled == true) {
-              throw kotlinx.coroutines.CancellationException("Cancelled by user")
+            if (pausedIds.contains(record.id) || activeJobs[record.id]?.isCancelled == true) {
+              throw kotlinx.coroutines.CancellationException("Paused or cancelled by user")
             }
             val read = input.read(buffer)
             if (read <= 0) break
@@ -481,13 +490,16 @@ class DownloadController(
       updateRecord(record.id) { it.copy(status = DownloadStatus.CANCELLED) }
     } catch (t: Throwable) {
       cleanupPartial(mediaUri, localFile)
-      updateRecord(record.id) {
-        it.copy(
-          status = DownloadStatus.FAILED,
-          errorMessage = UrlValidator.sanitizeDisplayText(t.message ?: "Download failed", 120)
-        )
+      if (!pausedIds.contains(record.id)) {
+        updateRecord(record.id) {
+          it.copy(
+            status = DownloadStatus.FAILED,
+            errorMessage = UrlValidator.sanitizeDisplayText(t.message ?: "Download failed", 120)
+          )
+        }
       }
     } finally {
+      activeConnections.remove(record.id)
       activeJobs.remove(record.id)
       connection?.disconnect()
     }
