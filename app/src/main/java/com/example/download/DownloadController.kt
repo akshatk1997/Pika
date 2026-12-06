@@ -354,6 +354,8 @@ class DownloadController(
     var output: OutputStream? = null
 
     try {
+      val existingFile = record.localFilePath?.let { File(it) }?.takeIf { it.exists() && it.length() > 0L }
+      val existingBytes = existingFile?.length() ?: 0L
       var currentUrl = record.url
       var hops = 0
       while (true) {
@@ -364,6 +366,9 @@ class DownloadController(
           instanceFollowRedirects = false
           setRequestProperty("DNT", "1")
           setRequestProperty("Sec-GPC", "1")
+          if (existingBytes > 0L) {
+            setRequestProperty("Range", "bytes=$existingBytes-")
+          }
         }
         val code = connection.responseCode
         if (code in 300..399) {
@@ -398,32 +403,27 @@ class DownloadController(
       }
 
       val activeConn = connection ?: return
+      val isPartial = activeConn.responseCode == HttpURLConnection.HTTP_PARTIAL && existingFile != null && existingBytes > 0L
       val cleanMime = sanitizeMimeType(activeConn.contentType ?: record.mimeType)
-      val total = activeConn.contentLengthLong.takeIf { it > 0 } ?: record.totalBytes
-      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-        val values = ContentValues().apply {
-          put(MediaStore.Downloads.DISPLAY_NAME, record.fileName)
-          put(MediaStore.Downloads.MIME_TYPE, cleanMime)
-          put(MediaStore.Downloads.IS_PENDING, 1)
-        }
-        val resolver = context.contentResolver
-        mediaUri = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values)
-        if (mediaUri == null) throw IllegalStateException("Unable to create download destination")
-        output = resolver.openOutputStream(mediaUri)
-      } else {
-        val dir = context.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS)
-          ?: File(context.filesDir, "downloads")
-        if (!dir.exists()) dir.mkdirs()
-        val dest = File(dir, "${System.currentTimeMillis()}_${record.fileName}")
-        localFile = dest
-        output = FileOutputStream(dest)
+      val contentLen = activeConn.contentLengthLong
+      val total = when {
+        isPartial && contentLen > 0L -> existingBytes + contentLen
+        contentLen > 0L -> contentLen
+        else -> record.totalBytes
       }
+      val dir = context.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS)
+        ?: File(context.filesDir, "downloads")
+      if (!dir.exists()) dir.mkdirs()
+      val dest = existingFile ?: File(dir, "${System.currentTimeMillis()}_${record.fileName}")
+      localFile = dest
+      updateRecord(record.id) { it.copy(localFilePath = dest.absolutePath, totalBytes = total) }
+      output = FileOutputStream(dest, isPartial)
 
       val out = output ?: throw IllegalStateException("Unable to open output stream")
       activeConn.inputStream.use { input ->
         out.use { stream ->
           val buffer = ByteArray(8192)
-          var downloaded = 0L
+          var downloaded = if (isPartial) existingBytes else 0L
           var lastEmit = 0L
           var lastNotify = 0L
           postDownloadProgressNotification(record.id, record.fileName, 0L, total)
