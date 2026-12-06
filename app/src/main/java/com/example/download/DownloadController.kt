@@ -268,6 +268,74 @@ class DownloadController(
     }
   }
 
+  private fun ensureDownloadChannel(nm: android.app.NotificationManager?) {
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && nm != null) {
+      val ch = android.app.NotificationChannel(
+        "kio_downloads",
+        "Downloads",
+        android.app.NotificationManager.IMPORTANCE_LOW
+      ).apply {
+        description = "File download progress and completion"
+        setShowBadge(false)
+      }
+      nm.createNotificationChannel(ch)
+    }
+  }
+
+  private fun postDownloadProgressNotification(id: String, fileName: String, downloaded: Long, total: Long) {
+    try {
+      val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as? android.app.NotificationManager ?: return
+      ensureDownloadChannel(nm)
+      val builder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+        android.app.Notification.Builder(context, "kio_downloads")
+      } else {
+        @Suppress("DEPRECATION")
+        android.app.Notification.Builder(context)
+      }
+      val pct = if (total > 0L) ((downloaded * 100L) / total).toInt().coerceIn(0, 100) else 0
+      builder
+        .setSmallIcon(com.example.R.drawable.ic_notification)
+        .setContentTitle("Downloading $fileName")
+        .setContentText(if (total > 0L) "$pct% • ${formatBytes(downloaded)} / ${formatBytes(total)}" else formatBytes(downloaded))
+        .setProgress(100, pct, total <= 0L)
+        .setOngoing(true)
+        .setOnlyAlertOnce(true)
+      nm.notify(id.hashCode(), builder.build())
+    } catch (_: Throwable) {
+    }
+  }
+
+  private fun postDownloadCompletedNotification(record: DownloadRecord) {
+    try {
+      val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as? android.app.NotificationManager ?: return
+      ensureDownloadChannel(nm)
+      val builder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+        android.app.Notification.Builder(context, "kio_downloads")
+      } else {
+        @Suppress("DEPRECATION")
+        android.app.Notification.Builder(context)
+      }
+      val openIntent = Intent(context, com.example.MainActivity::class.java).apply {
+        flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
+      }
+      val pi = android.app.PendingIntent.getActivity(
+        context,
+        record.id.hashCode(),
+        openIntent,
+        android.app.PendingIntent.FLAG_UPDATE_CURRENT or android.app.PendingIntent.FLAG_IMMUTABLE
+      )
+      builder
+        .setSmallIcon(com.example.R.drawable.ic_notification)
+        .setContentTitle("Download complete")
+        .setContentText("${record.fileName} (${formatBytes(record.downloadedBytes)})")
+        .setContentIntent(pi)
+        .setOngoing(false)
+        .setAutoCancel(true)
+      nm.notify(record.id.hashCode(), builder.build())
+    } catch (_: Throwable) {
+    }
+  }
+
   private fun resolvePlayableUri(record: DownloadRecord): Uri? {
     record.contentUriString?.let { return Uri.parse(it) }
     val path = record.localFilePath ?: return null
@@ -354,6 +422,8 @@ class DownloadController(
           val buffer = ByteArray(8192)
           var downloaded = 0L
           var lastEmit = 0L
+          var lastNotify = 0L
+          postDownloadProgressNotification(record.id, record.fileName, 0L, total)
           while (true) {
             if (activeJobs[record.id]?.isCancelled == true) {
               throw kotlinx.coroutines.CancellationException("Cancelled by user")
@@ -368,6 +438,10 @@ class DownloadController(
               updateRecord(record.id) {
                 it.copy(totalBytes = total, downloadedBytes = downloaded)
               }
+            }
+            if (now - lastNotify > 600L) {
+              lastNotify = now
+              postDownloadProgressNotification(record.id, record.fileName, downloaded, total)
             }
           }
           stream.flush()
@@ -387,6 +461,16 @@ class DownloadController(
               localFilePath = localFile?.absolutePath
             )
           }
+          postDownloadCompletedNotification(
+            record.copy(
+              mimeType = cleanMime,
+              totalBytes = if (total > 0) total else downloaded,
+              downloadedBytes = downloaded,
+              status = DownloadStatus.COMPLETED,
+              contentUriString = mediaUri?.toString(),
+              localFilePath = localFile?.absolutePath
+            )
+          )
         }
       }
     } catch (_: kotlinx.coroutines.CancellationException) {
