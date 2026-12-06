@@ -140,32 +140,20 @@ fun NewTabHomeView(
   var homeSearch by remember { mutableStateOf("") }
 
   // Adaptive Pure OLED Dark & Crisp Light Homepage Palette (KioLogo remains 100% untouched)
-  val pageBg = when {
-    isDarkTheme -> Color(0xFF000000)
-    isPrivate -> Color(0xFFF6F3FF)
-    else -> Color(0xFFF8FAFC)
+  val pageBg = MaterialTheme.colorScheme.background
+  val cardSurface = MaterialTheme.colorScheme.surface
+  val searchSurface = if (isPrivate) {
+    MaterialTheme.colorScheme.surfaceVariant
+  } else {
+    MaterialTheme.colorScheme.surface
   }
-  val cardSurface = when {
-    isDarkTheme -> Color(0xFF0B0C10)
-    else -> Color(0xFFFFFFFF)
-  }
-  val searchSurface = when {
-    isDarkTheme && isPrivate -> Color(0xFF140D22)
-    isDarkTheme -> Color(0xFF0E1016)
-    else -> Color(0xFFFFFFFF)
-  }
-  val hairlineBorder = when {
-    isDarkTheme -> Color(0xFF1E222D)
-    isPrivate -> Color(0xFFDDD6FE)
-    else -> Color(0xFFE2E8F0)
-  }
-  val titleColor = if (isDarkTheme) Color(0xFFF8FAFC) else Color(0xFF0F172A)
-  val mutedColor = if (isDarkTheme) Color(0xFF94A3B8) else Color(0xFF475569)
-  val primaryAccent = when {
-    isPrivate && isDarkTheme -> FeatherPrivateAccent
-    isPrivate -> FeatherPrivateAccentLight
-    isDarkTheme -> Color(0xFF38BDF8)
-    else -> Color(0xFF0284C7)
+  val hairlineBorder = MaterialTheme.colorScheme.outline.copy(alpha = 0.45f)
+  val titleColor = MaterialTheme.colorScheme.onSurface
+  val mutedColor = MaterialTheme.colorScheme.onSurfaceVariant
+  val primaryAccent = if (isPrivate) {
+    if (isDarkTheme) FeatherPrivateAccent else FeatherPrivateAccentLight
+  } else {
+    MaterialTheme.colorScheme.primary
   }
   val auraAccent = if (isPrivate) primaryAccent else BatSignalGold
   val secondaryAccent = if (isPrivate) Color(0xFF6366F1) else FeatherMintDark
