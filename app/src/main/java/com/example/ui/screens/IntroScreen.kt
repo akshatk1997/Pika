@@ -104,6 +104,7 @@ fun IntroScreen(
 
   val haptic = LocalHapticFeedback.current
   val entranceProgress = remember { Animatable(0f) }
+  val heroScale = remember { Animatable(0.84f) }
 
   val line1Full = "One browser,"
   val line2Full = "every thing you are."
@@ -115,6 +116,14 @@ fun IntroScreen(
   var expandedPillarId by remember { mutableStateOf<String?>("stealth_privacy") }
 
   LaunchedEffect(Unit) {
+    heroScale.animateTo(
+      targetValue = 1.05f,
+      animationSpec = tween(durationMillis = 260, easing = FastOutSlowInEasing)
+    )
+    heroScale.animateTo(
+      targetValue = 1.0f,
+      animationSpec = tween(durationMillis = 220, easing = FastOutSlowInEasing)
+    )
     entranceProgress.animateTo(
       targetValue = 1f,
       animationSpec = tween(durationMillis = 280, easing = FastOutSlowInEasing)
@@ -212,7 +221,14 @@ fun IntroScreen(
     )
   }
 
+  androidx.compose.runtime.CompositionLocalProvider(
+    androidx.compose.material3.LocalTextStyle provides androidx.compose.material3.LocalTextStyle.current.copy(fontFamily = FontFamily.SansSerif)
+  ) {
   Scaffold(
+    modifier = Modifier.graphicsLayer {
+      scaleX = heroScale.value
+      scaleY = heroScale.value
+    },
     contentWindowInsets = WindowInsets.safeDrawing,
     containerColor = MaterialTheme.colorScheme.background
   ) { padding ->
@@ -397,6 +413,7 @@ fun IntroScreen(
         Spacer(modifier = Modifier.height(18.dp))
       }
     }
+  }
   }
 }
 
