@@ -1188,8 +1188,9 @@ fun BrowserScreen(
           modifier = Modifier.fillMaxSize().padding(24.dp),
           contentAlignment = Alignment.Center
         ) {
-          Card(
+          Surface(
             shape = RoundedCornerShape(22.dp),
+            tonalElevation = 4.dp,
             border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.4f)),
             modifier = Modifier.widthIn(max = 420.dp).fillMaxWidth()
           ) {
@@ -1229,7 +1230,7 @@ fun BrowserScreen(
                   style = MaterialTheme.typography.labelSmall
                 )
               }
-              Button(
+              androidx.compose.material3.Button(
                 onClick = {
                   if (!viewModel.unlockBrowser(unlockInput)) {
                     unlockError = true

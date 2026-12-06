@@ -156,9 +156,7 @@ class BrowserViewModel(application: Application) : AndroidViewModel(application)
     clearSelectedBrowsingData(
       ClearDataOptions(
         clearHistory = true,
-        clearCookiesAndStorage = true,
         clearCache = true,
-        clearDownloads = true,
         clearSitePermissions = true
       )
     )
