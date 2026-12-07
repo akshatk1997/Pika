@@ -105,6 +105,12 @@
             android:name=".media.MediaPlaybackService"
             android:exported="false"
             android:foregroundServiceType="mediaPlayback" />
+        <activity
+            android:name=".WebAppActivity"
+            android:exported="true"
+            android:taskAffinity=""
+            android:documentLaunchMode="intoExisting"
+            android:configChanges="orientation|screenSize|keyboardHidden|smallestScreenSize|screenLayout" />
         <receiver
             android:name="com.example.widget.KioSearchWidgetProvider"
             android:exported="true"

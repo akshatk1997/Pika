@@ -1951,14 +1951,50 @@ class BrowserViewModel(application: Application) : AndroidViewModel(application)
         val sm = appContext.getSystemService(android.content.pm.ShortcutManager::class.java)
         if (sm != null && sm.isRequestPinShortcutSupported) {
           val label = UrlValidator.extractMainWebsiteName(tab.url, tab.title)
-          val launchIntent = Intent(Intent.ACTION_VIEW, android.net.Uri.parse(tab.url), appContext, com.example.MainActivity::class.java)
-          val shortcut = android.content.pm.ShortcutInfo.Builder(appContext, "kio_pin_${tab.url.hashCode()}")
-            .setShortLabel(label)
-            .setLongLabel(tab.title.ifBlank { label })
-            .setIcon(android.graphics.drawable.Icon.createWithResource(appContext, com.example.R.mipmap.ic_launcher))
-            .setIntent(launchIntent)
-            .build()
-          sm.requestPinShortcut(shortcut, null)
+          val host = UrlValidator.extractHost(tab.url)
+          val launchIntent = Intent(
+            Intent.ACTION_VIEW,
+            android.net.Uri.parse(tab.url),
+            appContext,
+            com.example.WebAppActivity::class.java
+          ).apply {
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NEW_DOCUMENT or Intent.FLAG_ACTIVITY_MULTIPLE_TASK)
+          }
+          Thread {
+            var siteBmp: android.graphics.Bitmap? = null
+            try {
+              if (host.isNotBlank()) {
+                val iconUrl = java.net.URL("https://www.google.com/s2/favicons?sz=128&domain=$host")
+                val conn = (iconUrl.openConnection() as java.net.HttpURLConnection).apply {
+                  connectTimeout = 2500
+                  readTimeout = 2500
+                }
+                if (conn.responseCode in 200..299) {
+                  siteBmp = conn.inputStream.use { android.graphics.BitmapFactory.decodeStream(it) }
+                }
+                conn.disconnect()
+              }
+            } catch (_: Throwable) {
+            }
+            val icon = if (siteBmp != null) {
+              android.graphics.drawable.Icon.createWithBitmap(siteBmp)
+            } else {
+              android.graphics.drawable.Icon.createWithResource(appContext, com.example.R.mipmap.ic_launcher)
+            }
+            val shortcut = android.content.pm.ShortcutInfo.Builder(appContext, "kio_pin_${tab.url.hashCode()}")
+              .setShortLabel(label)
+              .setLongLabel(tab.title.ifBlank { label })
+              .setIcon(icon)
+              .setIntent(launchIntent)
+              .build()
+            runOnMain {
+              try {
+                sm.requestPinShortcut(shortcut, null)
+              } catch (_: Throwable) {
+                showToast("Unable to add shortcut")
+              }
+            }
+          }.start()
           return
         }
       }
