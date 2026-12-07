@@ -47,7 +47,7 @@ class WebAppActivity : ComponentActivity() {
         override fun shouldInterceptRequest(view: WebView?, request: WebResourceRequest?): WebResourceResponse? {
           val reqUrl = request?.url?.toString() ?: return null
           val pageHost = UrlValidator.extractHost(targetUrl)
-          if (TrackerBlocker.shouldBlockRequest(reqUrl, pageHost)) {
+          if (TrackerBlocker.shouldBlockRequest(reqUrl, pageHost, true)) {
             return WebResourceResponse("text/plain", "utf-8", ByteArrayInputStream(ByteArray(0)))
           }
           return null
