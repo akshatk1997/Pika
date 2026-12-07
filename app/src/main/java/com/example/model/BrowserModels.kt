@@ -199,7 +199,7 @@ data class SettingsState(
   val httpsOnlyEnabled: Boolean = true,
   val blockThirdPartyCookies: Boolean = false,
   val trackerBlockingEnabled: Boolean = true,
-  val zeroToleranceAdBlock: Boolean = false,
+  val zeroToleranceAdBlock: Boolean = true,
   val studioAudioEnabled: Boolean = false,
   val privacyLockEnabled: Boolean = false,
   val privacyLockPinHash: String = "",

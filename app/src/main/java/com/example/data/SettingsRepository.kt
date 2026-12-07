@@ -107,7 +107,7 @@ class SettingsRepository(context: Context) {
         httpsOnlyEnabled = obj.optBoolean("httpsOnlyEnabled", true),
         blockThirdPartyCookies = obj.optBoolean("blockThirdPartyCookies", true),
         trackerBlockingEnabled = obj.optBoolean("trackerBlockingEnabled", true),
-        zeroToleranceAdBlock = obj.optBoolean("zeroToleranceAdBlock", false),
+        zeroToleranceAdBlock = obj.optBoolean("zeroToleranceAdBlock", true),
         studioAudioEnabled = obj.optBoolean("studioAudioEnabled", false),
         privacyLockEnabled = obj.optBoolean("privacyLockEnabled", false),
         privacyLockPinHash = obj.optString("privacyLockPinHash", ""),
