@@ -3,6 +3,7 @@ package com.example
 import android.annotation.SuppressLint
 import android.os.Bundle
 import android.view.ViewGroup
+import android.widget.FrameLayout
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
@@ -70,12 +71,21 @@ class WebAppActivity : ComponentActivity() {
       loadUrl(targetUrl)
     }
     webView = wv
-    ViewCompat.setOnApplyWindowInsetsListener(wv) { v, windowInsets ->
+    androidx.core.view.WindowCompat.setDecorFitsSystemWindows(window, true)
+    val container = FrameLayout(this).apply {
+      layoutParams = ViewGroup.LayoutParams(
+        ViewGroup.LayoutParams.MATCH_PARENT,
+        ViewGroup.LayoutParams.MATCH_PARENT
+      )
+      setBackgroundColor(android.graphics.Color.BLACK)
+      addView(wv)
+    }
+    ViewCompat.setOnApplyWindowInsetsListener(container) { v, windowInsets ->
       val bars = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars())
       v.setPadding(bars.left, bars.top, bars.right, bars.bottom)
       WindowInsetsCompat.CONSUMED
     }
-    setContentView(wv)
+    setContentView(container)
 
     onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
       override fun handleOnBackPressed() {
