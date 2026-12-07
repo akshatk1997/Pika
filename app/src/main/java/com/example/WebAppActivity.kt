@@ -11,6 +11,8 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.activity.ComponentActivity
 import androidx.activity.OnBackPressedCallback
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import com.example.security.TrackerBlocker
 import com.example.security.UrlValidator
 import java.io.ByteArrayInputStream
@@ -68,6 +70,11 @@ class WebAppActivity : ComponentActivity() {
       loadUrl(targetUrl)
     }
     webView = wv
+    ViewCompat.setOnApplyWindowInsetsListener(wv) { v, windowInsets ->
+      val bars = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars())
+      v.setPadding(bars.left, bars.top, bars.right, bars.bottom)
+      WindowInsetsCompat.CONSUMED
+    }
     setContentView(wv)
 
     onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {

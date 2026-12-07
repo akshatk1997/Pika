@@ -41,8 +41,8 @@ class ExampleRobolectricTest {
     val context = ApplicationProvider.getApplicationContext<Context>()
     val appName = context.getString(R.string.app_name)
     assertEquals("Kio", appName)
-    assertEquals("2.5.4", BuildConfig.VERSION_NAME)
-    assertEquals(126, BuildConfig.VERSION_CODE)
+    assertEquals("2.5.5", BuildConfig.VERSION_NAME)
+    assertEquals(127, BuildConfig.VERSION_CODE)
   }
 
   @Test
