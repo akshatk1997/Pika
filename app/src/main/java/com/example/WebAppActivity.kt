@@ -5,12 +5,15 @@ import android.os.Bundle
 import android.view.ViewGroup
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
+import android.webkit.WebResourceResponse
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.activity.ComponentActivity
 import androidx.activity.OnBackPressedCallback
+import com.example.security.TrackerBlocker
 import com.example.security.UrlValidator
+import java.io.ByteArrayInputStream
 
 class WebAppActivity : ComponentActivity() {
   private var webView: WebView? = null
@@ -35,10 +38,28 @@ class WebAppActivity : ComponentActivity() {
         useWideViewPort = true
         loadWithOverviewMode = true
         mediaPlaybackRequiresUserGesture = false
+        javaScriptCanOpenWindowsAutomatically = false
+        setSupportMultipleWindows(false)
         mixedContentMode = WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE
       }
       webChromeClient = WebChromeClient()
       webViewClient = object : WebViewClient() {
+        override fun shouldInterceptRequest(view: WebView?, request: WebResourceRequest?): WebResourceResponse? {
+          val reqUrl = request?.url?.toString() ?: return null
+          val pageHost = UrlValidator.extractHost(targetUrl)
+          if (TrackerBlocker.shouldBlock(reqUrl, pageHost)) {
+            return WebResourceResponse("text/plain", "utf-8", ByteArrayInputStream(ByteArray(0)))
+          }
+          return null
+        }
+
+        override fun onPageFinished(view: WebView?, url: String?) {
+          super.onPageFinished(view, url)
+          val adCss = "ins.adsbygoogle,[data-ad],[data-ad-slot],[data-ad-client],[id^='google_ads_'],[id^='div-gpt-ad'],[class*='ad-banner'],[class*='sponsored'],iframe[src*='doubleclick'],iframe[src*='googlesyndication'],iframe[src*='adservice']{display:none!important;height:0!important;pointer-events:none!important;}"
+          val js = "(function(){try{window.open=function(){return null;};if(!document.getElementById('kio-wa-ad')){var s=document.createElement('style');s.id='kio-wa-ad';s.textContent=\"$adCss\";(document.head||document.documentElement).appendChild(s);}}catch(e){}})();"
+          view?.evaluateJavascript(js, null)
+        }
+
         override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean {
           val url = request?.url?.toString() ?: return false
           return !UrlValidator.isSafeWebUrl(url)
