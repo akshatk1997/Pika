@@ -1449,7 +1449,17 @@ class WebViewPool(
                 'iframe[src*="doubleclick"]',
                 'iframe[src*="googlesyndication"]',
                 'iframe[src*="adservice"]',
-                'iframe[id*="google_ads"]'
+                'iframe[id*="google_ads"]',
+                'amp-ad',
+                'amp-sticky-ad',
+                '[data-ad-unit]',
+                '[data-google-query-id]',
+                '.ima-ad-container',
+                '[id*="ima_"]',
+                '.jw-ad-label',
+                '[class*="ad-overlay"]',
+                '[class*="preroll"]',
+                '[class*="midroll"]'
               ].join(',') + ' { display: none !important; visibility: hidden !important; height: 0 !important; min-height: 0 !important; pointer-events: none !important; }';
               (document.head || document.documentElement).appendChild(zs);
             }
@@ -1493,7 +1503,25 @@ class WebViewPool(
         function skipStreamingAds() {
           try {
             var isYouTube = /youtube\.com|youtu\.be/.test(window.location.hostname);
-            if (!isYouTube) return;
+            if (!isYouTube) {
+              var genericSkips = document.querySelectorAll(
+                '.ima-skip-button, .vjs-ad-skip-button, .jw-skip, [class*="skip-ad"], [class*="skipAd"], [aria-label*="Skip Ad" i]'
+              );
+              for (var g = 0; g < genericSkips.length; g++) {
+                if (typeof genericSkips[g].click === 'function') {
+                  try { genericSkips[g].click(); } catch(e) {}
+                }
+              }
+              var adContainers = document.querySelectorAll('.vjs-ad-playing, .jw-flag-ads, .ima-ad-container');
+              for (var a = 0; a < adContainers.length; a++) {
+                var media = adContainers[a].querySelectorAll('video, audio');
+                for (var m = 0; m < media.length; m++) {
+                  if (!media[m].muted) media[m].muted = true;
+                  media[m].playbackRate = 16.0;
+                }
+              }
+              return;
+            }
             var player = document.querySelector('#movie_player') || document.querySelector('.html5-video-player');
             if (!player) return;
             var isAdActive = Boolean(player.classList.contains('ad-showing') || player.classList.contains('ad-interrupting'));
@@ -2280,7 +2308,7 @@ class WebViewPool(
           }
           val pageHost = currentPageHosts[tabId].orEmpty()
           val customSet = currentSettings.customBlockedHosts.toSet()
-          if (TrackerBlocker.shouldBlockRequest(reqUrl, pageHost, currentSettings.trackerBlockingEnabled, customSet)) {
+          if (TrackerBlocker.shouldBlockRequest(reqUrl, pageHost, currentSettings.trackerBlockingEnabled || currentSettings.zeroToleranceAdBlock, customSet)) {
             callbacks.onTrackerBlocked(tabId)
             val acceptHeader = request?.requestHeaders?.get("Accept")?.lowercase() ?: ""
             val isVast = reqUrl.contains("vast", ignoreCase = true) ||
@@ -2334,7 +2362,7 @@ class WebViewPool(
             val isDark = resolveIsDark(s)
             applyThemeMode(view, isDark, s.nightWebMode)
             if (s.trackerBlockingEnabled) {
-              applyAdBlocker(view, true)
+              applyAdBlocker(view, true, settingsProvider().zeroToleranceAdBlock)
             }
             if (s.backgroundPlayEnabled) {
               applyBackgroundPlay(view, true)
@@ -2370,7 +2398,7 @@ class WebViewPool(
           val isDark = resolveIsDark(s)
           applyThemeMode(view, isDark, s.nightWebMode)
           if (s.trackerBlockingEnabled) {
-            applyAdBlocker(view, true)
+            applyAdBlocker(view, true, settingsProvider().zeroToleranceAdBlock)
           }
           if (s.backgroundPlayEnabled) {
             applyBackgroundPlay(view, true)
@@ -2565,7 +2593,7 @@ class WebViewPool(
           }
           val s = settingsProvider()
           if (s.trackerBlockingEnabled) {
-            applyAdBlocker(view, true)
+            applyAdBlocker(view, true, settingsProvider().zeroToleranceAdBlock)
           }
           if (s.backgroundPlayEnabled) {
             applyBackgroundPlay(view, true)
