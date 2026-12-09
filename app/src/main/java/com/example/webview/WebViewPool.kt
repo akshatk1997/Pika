@@ -1526,6 +1526,7 @@ class WebViewPool(
 
         function skipStreamingAds() {
           try {
+            if (document.hidden || !document.querySelector('video, audio')) return;
             var isYouTube = /youtube\.com|youtu\.be/.test(window.location.hostname);
             if (!isYouTube) {
               var genericSkips = document.querySelectorAll(
@@ -1591,7 +1592,7 @@ class WebViewPool(
           } catch(e) {}
         }
 
-        setInterval(skipStreamingAds, 800);
+        setInterval(skipStreamingAds, 1200);
 
         if (window.MutationObserver) {
           var observer = new MutationObserver(function() {
