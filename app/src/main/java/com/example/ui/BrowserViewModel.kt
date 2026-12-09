@@ -1958,7 +1958,7 @@ class BrowserViewModel(application: Application) : AndroidViewModel(application)
             appContext,
             com.example.WebAppActivity::class.java
           ).apply {
-            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NEW_DOCUMENT or Intent.FLAG_ACTIVITY_MULTIPLE_TASK)
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NEW_DOCUMENT)
           }
           Thread {
             var siteBmp: android.graphics.Bitmap? = null
