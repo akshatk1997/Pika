@@ -1430,16 +1430,25 @@ class WebViewPool(
 
         try {
           if (/youtube\.com|youtu\.be/.test(window.location.hostname)) {
+            var stripAds = function(d) {
+              if (d && typeof d === 'object') {
+                if ('adPlacements' in d) d.adPlacements = [];
+                if ('playerAds' in d) d.playerAds = [];
+                if ('adSlots' in d) d.adSlots = [];
+              }
+              return d;
+            };
+            stripAds(window.ytInitialPlayerResponse);
             var origParse = JSON.parse;
             JSON.parse = function(text, reviver) {
-              var data = origParse.apply(this, arguments);
-              if (data && typeof data === 'object') {
-                if ('adPlacements' in data) data.adPlacements = [];
-                if ('playerAds' in data) data.playerAds = [];
-                if ('adSlots' in data) data.adSlots = [];
-              }
-              return data;
+              return stripAds(origParse.apply(this, arguments));
             };
+            if (window.Response && Response.prototype && Response.prototype.json) {
+              var origJson = Response.prototype.json;
+              Response.prototype.json = function() {
+                return origJson.apply(this, arguments).then(stripAds);
+              };
+            }
           }
         } catch(e) {}
 
@@ -1564,6 +1573,9 @@ class WebViewPool(
                   v.muted = true;
                 }
                 v.playbackRate = 16.0;
+                if (isFinite(v.duration) && v.duration > 0 && v.currentTime < v.duration - 0.1) {
+                  v.currentTime = v.duration;
+                }
               }
             } else if (player) {
               // Ensure normal content video playback rate is 1.0 and restore audio
