@@ -161,7 +161,9 @@ fun TabsSheet(
     ) {
       Column(modifier = Modifier.widthIn(max = 960.dp).fillMaxSize()) {
         Row(
-          modifier = Modifier.fillMaxWidth(),
+          modifier = Modifier
+            .fillMaxWidth()
+            .androidx.compose.foundation.horizontalScroll(androidx.compose.foundation.rememberScrollState()),
           horizontalArrangement = Arrangement.spacedBy(8.dp),
           verticalAlignment = Alignment.CenterVertically
         ) {
@@ -198,7 +200,6 @@ fun TabsSheet(
             label = { Text("Recent", maxLines = 1, softWrap = false) },
             modifier = Modifier.testTag("tabs_filter_recent")
           )
-          Spacer(modifier = Modifier.weight(1f))
           if (showPrivate && tabs.any { it.isPrivate }) {
             TextButton(
               onClick = {
@@ -209,7 +210,7 @@ fun TabsSheet(
             ) {
               Icon(Icons.Filled.Delete, contentDescription = null, modifier = Modifier.size(16.dp))
               Spacer(modifier = Modifier.width(4.dp))
-              Text(stringResource(R.string.tabs_close_all_private))
+              Text(stringResource(R.string.tabs_close_all_private), maxLines = 1, softWrap = false)
             }
           }
         }
