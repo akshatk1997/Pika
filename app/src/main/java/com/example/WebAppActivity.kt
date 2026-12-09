@@ -1,7 +1,9 @@
 package com.example
 
 import android.annotation.SuppressLint
+import android.content.pm.ActivityInfo
 import android.os.Bundle
+import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.webkit.WebChromeClient
@@ -14,12 +16,31 @@ import androidx.activity.ComponentActivity
 import androidx.activity.OnBackPressedCallback
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import com.example.security.TrackerBlocker
 import com.example.security.UrlValidator
 import java.io.ByteArrayInputStream
 
 class WebAppActivity : ComponentActivity() {
   private var webView: WebView? = null
+  private var rootContainer: FrameLayout? = null
+  private var customView: View? = null
+  private var customViewCallback: WebChromeClient.CustomViewCallback? = null
+
+  private fun exitFullscreen() {
+    val cv = customView ?: return
+    rootContainer?.removeView(cv)
+    customView = null
+    webView?.visibility = View.VISIBLE
+    requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+    rootContainer?.let {
+      WindowInsetsControllerCompat(window, it).show(WindowInsetsCompat.Type.systemBars())
+    }
+    try {
+      customViewCallback?.onCustomViewHidden()
+    } catch (_: Throwable) {}
+    customViewCallback = null
+  }
 
   @SuppressLint("SetJavaScriptEnabled")
   override fun onCreate(savedInstanceState: Bundle?) {
@@ -45,7 +66,37 @@ class WebAppActivity : ComponentActivity() {
         setSupportMultipleWindows(false)
         mixedContentMode = WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE
       }
-      webChromeClient = WebChromeClient()
+      webChromeClient = object : WebChromeClient() {
+        override fun onShowCustomView(view: View?, callback: CustomViewCallback?) {
+          if (view == null) {
+            callback?.onCustomViewHidden()
+            return
+          }
+          if (customView != null) {
+            exitFullscreen()
+          }
+          customView = view
+          customViewCallback = callback
+          webView?.visibility = View.GONE
+          rootContainer?.addView(
+            view,
+            FrameLayout.LayoutParams(
+              ViewGroup.LayoutParams.MATCH_PARENT,
+              ViewGroup.LayoutParams.MATCH_PARENT
+            )
+          )
+          requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+          rootContainer?.let {
+            val controller = WindowInsetsControllerCompat(window, it)
+            controller.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+            controller.hide(WindowInsetsCompat.Type.systemBars())
+          }
+        }
+
+        override fun onHideCustomView() {
+          exitFullscreen()
+        }
+      }
       webViewClient = object : WebViewClient() {
         override fun shouldInterceptRequest(view: WebView?, request: WebResourceRequest?): WebResourceResponse? {
           val reqUrl = request?.url?.toString() ?: return null
@@ -80,6 +131,7 @@ class WebAppActivity : ComponentActivity() {
       setBackgroundColor(android.graphics.Color.BLACK)
       addView(wv)
     }
+    rootContainer = container
     ViewCompat.setOnApplyWindowInsetsListener(container) { v, windowInsets ->
       val bars = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars())
       v.setPadding(bars.left, bars.top, bars.right, bars.bottom)
@@ -89,6 +141,10 @@ class WebAppActivity : ComponentActivity() {
 
     onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
       override fun handleOnBackPressed() {
+        if (customView != null) {
+          exitFullscreen()
+          return
+        }
         val current = webView
         if (current != null && current.canGoBack()) {
           current.goBack()
