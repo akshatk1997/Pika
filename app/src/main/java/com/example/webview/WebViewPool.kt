@@ -1429,6 +1429,21 @@ class WebViewPool(
         window.__kio_adblock_installed = true;
 
         try {
+          if (/youtube\.com|youtu\.be/.test(window.location.hostname)) {
+            var origParse = JSON.parse;
+            JSON.parse = function(text, reviver) {
+              var data = origParse.apply(this, arguments);
+              if (data && typeof data === 'object') {
+                if ('adPlacements' in data) data.adPlacements = [];
+                if ('playerAds' in data) data.playerAds = [];
+                if ('adSlots' in data) data.adSlots = [];
+              }
+              return data;
+            };
+          }
+        } catch(e) {}
+
+        try {
           if (${if (zeroTolerance) "true" else "false"}) {
             var zId = 'kio-adblock-zero-tolerance-style';
             if (!document.getElementById(zId)) {
