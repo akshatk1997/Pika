@@ -1573,9 +1573,6 @@ class WebViewPool(
                   v.muted = true;
                 }
                 v.playbackRate = 16.0;
-                if (isFinite(v.duration) && v.duration > 0 && v.currentTime < v.duration - 0.1) {
-                  v.currentTime = v.duration;
-                }
               }
             } else if (player) {
               // Ensure normal content video playback rate is 1.0 and restore audio
